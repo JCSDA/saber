@@ -85,6 +85,15 @@ ParametricBlockChain::ParametricBlockChain(const oops::GeometryData & outerGeome
   // Test central block
   testCentralBlock(fullConf);
 
+  // Normalization
+  if (fullConf.has("normalization")) {
+    normalization_ = std::make_unique<Normalization>(outerGeometryData,
+                                                     outerVariables_,
+                                                     fset4dXb,
+                                                     fullConf,
+                                                     *this);
+  }
+
   oops::Log::trace() << "ParametricBlockChain generic ctor done" << std::endl;
 }
 
@@ -167,6 +176,11 @@ void ParametricBlockChain::testCentralBlock(const eckit::Configuration & conf) c
 // -----------------------------------------------------------------------------
 
 void ParametricBlockChain::multiply(oops::FieldSet4D & fset4d) const {
+  // Normalization
+  if (normalization_) {
+    normalization_->multiply(fset4d);
+  }
+
   // Outer blocks adjoint multiplication
   if (outerBlockChain_) {
     outerBlockChain_->applyOuterBlocksAD(fset4d);
@@ -223,6 +237,11 @@ void ParametricBlockChain::multiply(oops::FieldSet4D & fset4d) const {
   if (outerBlockChain_) {
     outerBlockChain_->applyOuterBlocks(fset4d);
   }
+
+  // Normalization
+  if (normalization_) {
+    normalization_->multiply(fset4d);
+  }
 }
 
 
@@ -267,6 +286,11 @@ void ParametricBlockChain::randomize(oops::FieldSet4D & fset4d) const {
   // Outer blocks forward multiplication
   if (outerBlockChain_) {
     outerBlockChain_->applyOuterBlocks(fset4d);
+  }
+
+  // Normalization
+  if (normalization_) {
+    normalization_->multiply(fset4d);
   }
 }
 
@@ -355,6 +379,11 @@ void ParametricBlockChain::multiplySqrt(const atlas::Field & cv,
   if (outerBlockChain_) {
     outerBlockChain_->applyOuterBlocks(fset4d);
   }
+
+  // Normalization
+  if (normalization_) {
+    normalization_->multiply(fset4d);
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -364,6 +393,11 @@ void ParametricBlockChain::multiplySqrtAD(const oops::FieldSet4D & fset4d,
                                           const size_t & offset) const {
   // Initialization
   oops::FieldSet4D fset4dCopy = oops::copyFieldSet4D(fset4d);
+
+  // Normalization
+  if (normalization_) {
+    normalization_->multiply(fset4dCopy);
+  }
 
   // Outer blocks adjoint multiplication
   if (outerBlockChain_) {
@@ -416,6 +450,10 @@ oops::FieldSet3D ParametricBlockChain::variance() const {
   // Propagate through the outer blocks in forward (innermost-first) order.
   if (outerBlockChain_) {
     outerBlockChain_->applyBackgroundVariance(variance);
+  }
+  // Normalization
+  if (normalization_) {
+    normalization_->applyBackgroundVariance(variance);
   }
   oops::Log::trace() << "ParametricBlockChain::variance done" << std::endl;
   return variance;

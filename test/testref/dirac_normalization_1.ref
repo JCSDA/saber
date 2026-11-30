@@ -1,0 +1,19 @@
+Input Dirac increment:
+- Valid time: 2010-01-01T12:00:00Z
+  Geometry: L120x61 [7320]
+  Fields:
+  - air_temperature (2 levels):
+    + min close to zero
+    + max    = 1.0000000000000000e+00
+    + mean   = 7.0601524992939852e-05
+    + stddev = 8.4024713622200594e-03
+Normalization field norm: 6.0497933849016697e+01
+Covariance(SABER) * Increment:
+- Valid time: 2010-01-01T12:00:00Z
+  Geometry: L120x61 [7320]
+  Fields:
+  - air_temperature (2 levels):
+    + min close to zero
+    + max    = 1.0000000000000000e+00
+    + mean   = 7.0601524992939852e-05
+    + stddev = 8.4024713622200594e-03

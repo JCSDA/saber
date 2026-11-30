@@ -4,6 +4,10 @@
 # which can be obtained at http://www.apache.org/licenses/LICENSE-2.0.
 
 list( APPEND blocks_src_files_list
+# Normalization
+Normalization.cc
+Normalization.h
+
 # SABER block parameters base
 BlockParametersBase.cc
 BlockParametersBase.h

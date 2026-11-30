@@ -27,6 +27,7 @@
 #include "saber/blocks/BlockChainBase.h"
 #include "saber/blocks/BlockParametersBase.h"
 #include "saber/blocks/CentralBlockWrapper.h"
+#include "saber/blocks/Normalization.h"
 #include "saber/blocks/OuterBlockChain.h"
 #include "saber/oops/ErrorCovarianceParameters.h"
 #include "saber/oops/Utilities.h"
@@ -58,6 +59,9 @@ class ParametricBlockChainParameters: public ErrorCovarianceParametersBase {
                         "ensemble pert on other geometry", this};
   oops::OptionalParameter<eckit::LocalConfiguration> ensembleGeom{
                         "ensemble geometry", this};
+
+  // Normalization
+  oops::OptionalParameter<eckit::LocalConfiguration> normalization{"normalization", this};
 };
 
 /// Chain of outer (optional) and not-ensemble central block. Can be used
@@ -124,12 +128,15 @@ class ParametricBlockChain : public BlockChainBase {
   size_t size4D_;
   oops::Variables centralVars_;
   atlas::FunctionSpace centralFunctionSpace_;
+  std::unique_ptr<Normalization> normalization_;
   /// @brief Per-variable xb metadata for constructing new fields with correct metadata.
   std::map<std::string, atlas::util::Metadata> centralXbMetadata_;
 };
 
 // -----------------------------------------------------------------------------
 
+// ParametricBlockChain constructor for a model-specific static B (templated on model)
+// the constructor for a localization matrix is not templated on a model geometry
 template<typename MODEL>
 ParametricBlockChain::ParametricBlockChain(const oops::Geometry<MODEL> & geom,
                                            const oops::Variables & outerVars,
@@ -226,6 +233,15 @@ ParametricBlockChain::ParametricBlockChain(const oops::Geometry<MODEL> & geom,
 
   // Test central block
   testCentralBlock(fullConf);
+
+  // Normalization
+  if (fullConf.has("normalization")) {
+    normalization_ = std::make_unique<Normalization>(geom.generic(),
+                                                     outerVariables_,
+                                                     fset4dXb,
+                                                     fullConf,
+                                                     *this);
+  }
 
   oops::Log::trace() << "ParametricBlockChain ctor done" << std::endl;
 }

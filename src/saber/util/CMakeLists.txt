@@ -9,6 +9,8 @@ BinnedFieldSetHelpers.cc
 BinnedFieldSetHelpers.h
 Calibration.cc
 Calibration.h
+CovarianceHelpers.cc
+CovarianceHelpers.h
 defines.h
 HorizontalProfiles.cc
 HorizontalProfiles.h
