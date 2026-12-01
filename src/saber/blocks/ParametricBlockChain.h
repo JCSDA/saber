@@ -194,7 +194,7 @@ ParametricBlockChain::ParametricBlockChain(const oops::Geometry<MODEL> & geom,
                              outerBlockChain_->innerGeometryData() : geom.generic();
 
   // Create central block
-  oops::Log::info() << "Info     : Creating central block: " << std::endl;
+  oops::Log::info() << "Creating central block: " << std::endl;
 
   const auto currentOuterVars = initCentralBlock(currentOuterGeom,
                                                  fullConf,
@@ -219,13 +219,13 @@ ParametricBlockChain::ParametricBlockChain(const oops::Geometry<MODEL> & geom,
 
     if (centralBlock_->doRead()) {
       // Read data
-      oops::Log::info() << "Info     : Read data" << std::endl;
+      oops::Log::info() << "Read data" << std::endl;
       centralBlock_->read();
     }
 
     if (centralBlock_->forceWrite() || centralBlock_->doCalibration()) {
       // Write data
-      oops::Log::info() << "Info     : Write data" << std::endl;
+      oops::Log::info() << "Write data" << std::endl;
       centralBlock_->write(geom);
       centralBlock_->write();
     }

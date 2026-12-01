@@ -283,7 +283,7 @@ void CentralBlockWrapper::calibrateBlock(const oops::Geometry<MODEL> & geom,
   // Block calibration
   if (iterativeEnsembleLoading) {
     // Iterative calibration
-    oops::Log::info() << "Info     : Iterative calibration" << std::endl;
+    oops::Log::info() << "Iterative calibration" << std::endl;
 
     // Initialization
     this->iterativeCalibrationInit();
@@ -297,7 +297,7 @@ void CentralBlockWrapper::calibrateBlock(const oops::Geometry<MODEL> & geom,
       readEnsembleMember(geom, outerVars, conf, ie, fset);
 
       // Apply outer blocks inverse (all of them)
-      oops::Log::info() << "Info     : Apply outer blocks inverse (all of them)" << std::endl;
+      oops::Log::info() << "Apply outer blocks inverse (all of them)" << std::endl;
       if (outerBlockChain) outerBlockChain->leftInverseMultiply(fset);
 
       // Use FieldSet in the central block
@@ -305,11 +305,11 @@ void CentralBlockWrapper::calibrateBlock(const oops::Geometry<MODEL> & geom,
     }
 
     // Finalization
-    oops::Log::info() << "Info     : Finalization" << std::endl;
+    oops::Log::info() << "Finalization" << std::endl;
     this->iterativeCalibrationFinal();
   } else {
     // Direct calibration
-    oops::Log::info() << "Info     : Direct calibration" << std::endl;
+    oops::Log::info() << "Direct calibration" << std::endl;
     this->directCalibration(*fsetEns);
   }
 

@@ -96,7 +96,7 @@ oops::FieldSets readEnsemble(const oops::Geometry<MODEL> & geom,
   oops::Log::trace() << "readEnsemble starting" << std::endl;
 
   // Prepare ensemble configuration
-  oops::Log::info() << "Info     : Prepare ensemble configuration" << std::endl;
+  oops::Log::info() << "Prepare ensemble configuration" << std::endl;
 
   // Fill output configuration and set ensemble size
   size_t ensembleFound = 0;
@@ -147,11 +147,11 @@ oops::FieldSets readEnsemble(const oops::Geometry<MODEL> & geom,
 
   if (!inputConf.getBool("iterative ensemble loading", false)) {
     // Full ensemble loading
-    oops::Log::info() << "Info     : Read full ensemble" << std::endl;
+    oops::Log::info() << "Read full ensemble" << std::endl;
 
     // Ensemble of states, perturbation using the mean
     if (!ensembleConf.empty()) {
-      oops::Log::info() << "Info     : Ensemble of states, perturbation using the mean"
+      oops::Log::info() << "Ensemble of states, perturbation using the mean"
                         << std::endl;
       oops::StateSet<MODEL> tmp(geom, ensembleConf, commTime);
       oops::IncrementSet<MODEL> ensemble(geom, vars, tmp, true);
@@ -162,7 +162,7 @@ oops::FieldSets readEnsemble(const oops::Geometry<MODEL> & geom,
 
     // Increment ensemble from increments on disk
     if (!ensemblePertConf.empty()) {
-      oops::Log::info() << "Info     : Increment ensemble from increments on disk" << std::endl;
+      oops::Log::info() << "Increment ensemble from increments on disk" << std::endl;
       oops::IncrementSet<MODEL> ensemble(geom, vars, times,
                                          ensemblePertConf, commTime);
       oops::FieldSets fsetEns(ensemble);
@@ -171,7 +171,7 @@ oops::FieldSets readEnsemble(const oops::Geometry<MODEL> & geom,
 
     // Increment ensemble from difference of two states
     if (!ensembleBaseConf.empty() && !ensemblePairsConf.empty()) {
-      oops::Log::info() << "Info     : Increment ensemble from difference of two states"
+      oops::Log::info() << "Increment ensemble from difference of two states"
                         << std::endl;
       oops::StateSet<MODEL> states1(geom, ensembleBaseConf, commTime);
       oops::StateSet<MODEL> states2(geom, ensemblePairsConf, commTime);
@@ -184,7 +184,7 @@ oops::FieldSets readEnsemble(const oops::Geometry<MODEL> & geom,
 
     // Increment ensemble from increments on disk on other geometry
     if (!ensemblePertOtherGeomConf.empty() && !ensembleGeomConf.empty()) {
-      oops::Log::info() << "Info     : Increment ensemble from increments "
+      oops::Log::info() << "Increment ensemble from increments "
                         << "on disk on other geometry" << std::endl;
       const eckit::mpi::Comm & commGeom = eckit::mpi::comm();
 
@@ -292,7 +292,7 @@ void readHybridWeight(const oops::Geometry<MODEL> & geom,
                       oops::FieldSet3D & fset) {
   oops::Log::trace() << "readHybridWeight starting" << std::endl;
 
-  oops::Log::info() << "Info     : Read hybrid weight" << std::endl;
+  oops::Log::info() << "Read hybrid weight" << std::endl;
 
   // Local copy
   eckit::LocalConfiguration localConf(conf);
@@ -319,7 +319,7 @@ void readEnsembleMember(const oops::Geometry<MODEL> & geom,
                         oops::FieldSet3D & fset) {
   oops::Log::trace() << "readEnsembleMember starting" << std::endl;
 
-  oops::Log::info() << "Info     : Read ensemble member " << ie << std::endl;
+  oops::Log::info() << "Read ensemble member " << ie << std::endl;
 
   // Fill FieldSet
   size_t ensembleFound = 0;

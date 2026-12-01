@@ -213,10 +213,10 @@ void LayerBase::setupInterpolation() {
   } else {
     zRedFac_ = 1.0;
   }
-  oops::Log::info() << "Info     :     Reduction factors: " << std::endl;
-  oops::Log::info() << "Info     :     - along x: " << xRedFac_ << std::endl;
-  oops::Log::info() << "Info     :     - along y: " << yRedFac_ << std::endl;
-  oops::Log::info() << "Info     :     - along z: " << zRedFac_ << std::endl;
+  oops::Log::info() << "    Reduction factors: " << std::endl;
+  oops::Log::info() << "    - along x: " << xRedFac_ << std::endl;
+  oops::Log::info() << "    - along y: " << yRedFac_ << std::endl;
+  oops::Log::info() << "    - along z: " << zRedFac_ << std::endl;
 
   // Interpolation flag
   noInterp_ = !(xRedFac_ > 1.0 || yRedFac_ > 1.0 || zRedFac_ > 1.0);
@@ -263,12 +263,12 @@ void LayerBase::setupInterpolation() {
       for (size_t jy = 0; jy < ny_; ++jy) {
         for (size_t jx = 0; jx < nx_; ++jx) {
           if (mpiMask[jx*ny_+jy] == 0) {
-            oops::Log::info() << "Info     :     Point (jx,jy) = (" << jx << "," << jy << ")"
+            oops::Log::info() << "    Point (jx,jy) = (" << jx << "," << jy << ")"
               << std::endl;
             throw eckit::Exception("task not define for this point", Here());
           }
           if (mpiMask[jx*ny_+jy] > 1) {
-            oops::Log::info() << "Info     :     Point (jx,jy) = (" << jx << "," << jy << ")"
+            oops::Log::info() << "    Point (jx,jy) = (" << jx << "," << jy << ")"
               << std::endl;
             throw eckit::Exception("task defined more than once for this point", Here());
           }
@@ -337,12 +337,12 @@ void LayerBase::setupInterpolation() {
     for (size_t jy = 0; jy < ny_; ++jy) {
       for (size_t jx = 0; jx < nx_; ++jx) {
         if (mpiMask[jx*ny_+jy] == 0) {
-          oops::Log::info() << "Info     :     Point (jx,jy) = (" << jx << "," << jy << ")"
+          oops::Log::info() << "    Point (jx,jy) = (" << jx << "," << jy << ")"
             << std::endl;
           throw eckit::Exception("task not define for this point", Here());
         }
         if (mpiMask[jx*ny_+jy] > 1) {
-          oops::Log::info() << "Info     :     Point (jx,jy) = (" << jx << "," << jy << ")"
+          oops::Log::info() << "    Point (jx,jy) = (" << jx << "," << jy << ")"
             << std::endl;
           throw eckit::Exception("task defined more than once for this point", Here());
         }
@@ -715,7 +715,7 @@ void LayerBase::testInterpolation(const std::vector<double> & zCoord) const {
   comm_.broadcast(maxVal, maxTask);
   comm_.broadcast(maxRefVal, maxTask);
   comm_.broadcast(locMax.begin(), locMax.end(), maxTask);
-  oops::Log::info() << std::setprecision(16)<< "Info     :     Interpolation test accuracy: "
+  oops::Log::info() << std::setprecision(16)<< "    Interpolation test accuracy: "
     << accuracy << " (tolerance = " << params_.accuracyTolerance.value()
     << "), at " << locMax << " : " << maxVal << " != " << maxRefVal << std::endl;
   oops::Log::test() << "    FastLAM interpolation accuracy test";
@@ -786,7 +786,7 @@ void LayerBase::testInterpolation(const std::vector<double> & zCoord) const {
   // Print result
   const double diff = std::abs(dp1-dp2)/std::abs(0.5*(dp1+dp2));
   oops::Log::info() << std::setprecision(16)
-    << "Info     :     FastLAM interpolation adjoint test: y^t (Ax) = "
+    << "    FastLAM interpolation adjoint test: y^t (Ax) = "
     << dp1 << ": x^t (A^t y) = " << dp2 << " : diff = " << diff << ", adjoint tolerance = "
     << params_.adjointTolerance.value() << std::endl;
   oops::Log::test() << "    FastLAM interpolation adjoint test";
@@ -1055,7 +1055,7 @@ void LayerBase::setupNormalization() {
     auto indexY0View = atlas::array::make_indexview<int, 1>(fs.index_j());
 
     // Compute normalization accuracy
-    oops::Log::info() << "Info     :     Compute exact normalization" << std::endl;
+    oops::Log::info() << "    Compute exact normalization" << std::endl;
     atlas::Field normAccField = gdata_.functionSpace().createField<double>(
       atlas::option::name(myGroup_) | atlas::option::levels(nz0_));
     auto normAccView = atlas::array::make_view<double, 2>(normAccField);
@@ -1112,7 +1112,7 @@ void LayerBase::setupNormalization() {
     }
     normAcc_.add(normAccField);
     comm_.allReduceInPlace(normAccMax, eckit::mpi::max());
-    oops::Log::info() << "Info     :     Cost-effective normalization maximum error: "
+    oops::Log::info() << "    Cost-effective normalization maximum error: "
       << normAccMax << std::endl;
   }
 

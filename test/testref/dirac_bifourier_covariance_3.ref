@@ -27,7 +27,7 @@ Input Dirac increment:
 Outer grid size: 3264
 - xspace: LocalConfiguration[root={type => linear , start => 5.2495971254055749e+05 , end => 7.0745971254055749e+05 , N => 74 , endpoint => true}]
 - yspace: LocalConfiguration[root={type => linear , start => -1.4923080099392682e+04 , end => 1.1257691990060732e+05 , N => 52 , endpoint => true}]
-Info     : Inner grid size: 3848
+Inner grid size: 3848
 Adjoint test for block Biperiodization passed
 Inner inverse test for block Biperiodization passed: U Uinv (U x) == (U x)
 Outer inverse test for block Biperiodization passed: Uinv U (Uinv x) == (Uinv x)

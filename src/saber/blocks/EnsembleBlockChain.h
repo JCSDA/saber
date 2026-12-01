@@ -374,7 +374,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
 
   // Read inflation field
   const double inflationValue = params.inflationValue;
-  oops::Log::info() << "Info     : Read inflation field" << std::endl;
+  oops::Log::info() << "Read inflation field" << std::endl;
   oops::FieldSet3D inflationField(fset4dXb[0].validTime(), geom.getComm());
   if (params.inflationField.value()) {
     const auto & inflationParams = *params.inflationField.value();
@@ -408,7 +408,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
 
   if (ensemble->ens_size() > 0) {
     // Apply inflation on ensemble members
-    oops::Log::info() << "Info     : Apply inflation on ensemble members" << std::endl;
+    oops::Log::info() << "Apply inflation on ensemble members" << std::endl;
 
     // Apply local inflation
     if (!inflationField.empty()) {
@@ -421,14 +421,14 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
     // Ensemble transform
     if (params.ensembleTransform.value()) {
       const auto ensTransParams = *params.ensembleTransform.value();
-      oops::Log::info() << "Info     : Found ensemble transform " << std::endl;
+      oops::Log::info() << "Found ensemble transform " << std::endl;
       std::unique_ptr<OuterBlockChain> ensTransBlockChain =
              std::make_unique<OuterBlockChain>(geom,
                currentOuterVars, fset4dXb, fset4dFg,
                paramsBase.toConfiguration(), ensTransParams);
 
       // Right inverse of ensemble transform on ensemble members
-      oops::Log::info() << "Info     : Right inverse of ensemble transform on ensemble members"
+      oops::Log::info() << "Right inverse of ensemble transform on ensemble members"
                         << std::endl;
       for (size_t it = 0; it < ensemble->local_time_size(); ++it) {
         for (size_t ie = 0; ie < ensemble->local_ens_size(); ++ie) {
@@ -439,7 +439,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
       // Add ensemble transform blocks to outer blocks
       // TODO(AS): refactor so there is no need for non-const accessor to outerBlocks
       // in OuterBlockChain.
-      oops::Log::info() << "Info     : Add ensemble transform blocks to outer blocks"
+      oops::Log::info() << "Add ensemble transform blocks to outer blocks"
                         << std::endl;
       if (outerBlockChain_) {
         std::move(ensTransBlockChain->outerBlocks().begin(),
@@ -494,7 +494,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
 
   // Loop over scales
   for (const auto & scaleParams : scalesParams) {
-    oops::Log::info() << "Info     : Scale " << (scaleDataVec_.size()+1) << " setup" << std::endl;
+    oops::Log::info() << "Scale " << (scaleDataVec_.size()+1) << " setup" << std::endl;
 
     // Create data container for this scale
     ScaleData scaleData(scaleParams);
@@ -523,7 +523,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
 
     // Interpolator outer block chain
     if (scaleParams.interpolatorParams.value()) {
-      oops::Log::info() << "Info     : Interpolator setup" << std::endl;
+      oops::Log::info() << "Interpolator setup" << std::endl;
 
       // Initialize interpolator outer block chain
       scaleData.interpolator() = std::make_unique<OuterBlockChain>(
@@ -544,7 +544,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
 
     // Filter outer block chain
     if (scaleParams.filterParams.value()) {
-      oops::Log::info() << "Info     : Filter setup" << std::endl;
+      oops::Log::info() << "Filter setup" << std::endl;
 
       // Create configuration without tests for filters
       const ErrorCovarianceParametersBase defaultParamsBase;
@@ -572,7 +572,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
 
     // Localization
     if (scaleParams.localizationParams.value()) {
-      oops::Log::info() << "Info     : Localization setup" << std::endl;
+      oops::Log::info() << "Localization setup" << std::endl;
 
       // Merge localization configuration with full configuration (order of arguments matters!)
       const eckit::LocalConfiguration locMergedConf =
@@ -586,7 +586,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
       // Check consistency of `geom` and the current geometry
       const auto & currentFspace = localizationGeomData.functionSpace();
       if (util::getGridUid(geom.functionSpace()) != util::getGridUid(currentFspace)) {
-        oops::Log::info() << "Info     : Localization and ensemble are on different "
+        oops::Log::info() << "Localization and ensemble are on different "
                              "functionSpaces, building localization with generic "
                              "constructor" << std::endl;
         // Note QUENCH could just build another geometry here and use the standard
@@ -598,7 +598,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
                                                                           fset4dFg,
                                                                           locMergedConf);
       } else {
-        oops::Log::info() << "Info     : Localization and ensemble are on same "
+        oops::Log::info() << "Localization and ensemble are on same "
                              "functionSpaces, building localization with standard "
                              "constructor" << std::endl;
         scaleData.localization() = std::make_unique<ParametricBlockChain>(geom,
@@ -609,7 +609,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
       }
     } else {
       // No localization, only authorized if no scales are specified
-      oops::Log::info() << "Info     : No localization" << std::endl;
+      oops::Log::info() << "No localization" << std::endl;
       ASSERT(!params.scales.value());
     }
 
@@ -629,7 +629,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
   if (params.scales.value()) {
     if (scaleDataVec_[0].filter()) {
       // Split ensemble into scales
-      oops::Log::info() << "Info     : Split ensemble into scales" << std::endl;
+      oops::Log::info() << "Split ensemble into scales" << std::endl;
 
       // Create empty ensemble for each scale
       for (auto & scaleData : scaleDataVec_) {
@@ -641,7 +641,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
       }
 
       // Process members sequentially
-      oops::Log::info() << "Info     : Ensemble member : ";
+      oops::Log::info() << "Ensemble member : ";
       for (size_t ie = 0; ie < ensemble->ens_size(); ++ie) {
         // Print ensemble member index
         oops::Log::info() << (ie+1);
@@ -855,7 +855,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
     // Compute adjoint test
     const double dp1 = fset4d1.dot_product_with(fset4d2Save, activeVars);
     const double dp2 = fset4d2.dot_product_with(fset4d1Save, activeVars);
-    oops::Log::info() << std::setprecision(16) << "Info     : Adjoint test: y^t (Ax) = " << dp1
+    oops::Log::info() << std::setprecision(16) << "Adjoint test: y^t (Ax) = " << dp1
                       << ": x^t (A^t y) = " << dp2 << " : adjoint tolerance = "
                       << localAdjointTolerance << std::endl;
     oops::Log::test() << "Adjoint test for block Ensemble";
@@ -882,7 +882,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
     oops::FieldSet4D fset4dSave = oops::copyFieldSet4D(fset4d);
 
     // Create control vector
-    oops::Log::info() << "Info     : Control vector size for block Ensemble: "
+    oops::Log::info() << "Control vector size for block Ensemble: "
                       << ctlVecSize_ << std::endl;
     atlas::Field cv = atlas::Field("genericCtlVec",
                                    atlas::array::make_datatype<double>(),
@@ -923,7 +923,7 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
       currentOuterGeom.comm().allReduceInPlace(dp2, eckit::mpi::sum());
       fset4d.commTime().allReduceInPlace(dp2, eckit::mpi::sum());
     }
-    oops::Log::info() << std::setprecision(16) << "Info     : Square-root test: y^t (Ax) = " << dp1
+    oops::Log::info() << std::setprecision(16) << "Square-root test: y^t (Ax) = " << dp1
                       << ": x^t (A^t y) = " << dp2 << " : square-root tolerance = "
                       << localSqrtTolerance << std::endl;
     const bool adjComparison = (std::abs(dp1-dp2)/std::abs(0.5*(dp1+dp2)) < localSqrtTolerance);
@@ -941,9 +941,9 @@ EnsembleBlockChain::EnsembleBlockChain(const oops::Geometry<MODEL> & geom,
         localSqrtTolerance, util::ToleranceType::relative);
     }
     if (sqrtComparison) {
-      oops::Log::info() << "Info     : Square-root test passed: U U^t x == B x" << std::endl;
+      oops::Log::info() << "Square-root test passed: U U^t x == B x" << std::endl;
     } else {
-      oops::Log::info() << "Info     : Square-root test failed: U U^t x != B x" << std::endl;
+      oops::Log::info() << "Square-root test failed: U U^t x != B x" << std::endl;
     }
 
     // Print results

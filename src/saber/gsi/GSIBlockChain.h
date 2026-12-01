@@ -192,7 +192,7 @@ GSIBlockChain::GSIBlockChain(const oops::Geometry<MODEL> & geom,
     // Compute adjoint test
     const double dp1 = fset1.dot_product_with(fset2Save, centralVars_);
     const double dp2 = fset2.dot_product_with(fset1Save, centralVars_);
-    oops::Log::info() << std::setprecision(16) << "Info     : Adjoint test: y^t (Ax) = " << dp1
+    oops::Log::info() << std::setprecision(16) << "Adjoint test: y^t (Ax) = " << dp1
                       << ": x^t (A^t y) = " << dp2 << " : adjoint tolerance = "
                       << localAdjointTolerance << std::endl;
     oops::Log::test() << "Adjoint test for block gsi hybrid covariance";

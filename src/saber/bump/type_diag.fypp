@@ -917,8 +917,8 @@ do ig=1,nam%ng
    call mpl%flush
    do il0=1,geom%nl0
       if (mpl%msv%isnot(diag%blk(0,ig)%raw(1,1,geom%il0rz(il0),il0))) then
-         write(mpl%test,'(a16,a,i3,a,a,e9.2,a)') '','Level: ',il0,' ~> cov. at class zero: ',trim(mpl%peach), &
- & diag%blk(0,ig)%raw(1,1,geom%il0rz(il0),il0),trim(mpl%black)
+         write(mpl%test,'(a16,a,i3,a,e9.2)') '','Level: ',il0,' ~> cov. at class zero: ', &
+ & diag%blk(0,ig)%raw(1,1,geom%il0rz(il0),il0)
          call mpl%flush
       end if
    end do
@@ -1001,24 +1001,21 @@ do ig=1,nam%ng
    call mpl%flush
 
    if (mpl%msv%isnot(diag%blk(0,ig)%ncmp)) then
-      write(mpl%info,'(a16,a,a,i1,a)') '','Number of components: ',trim(mpl%aqua),diag%blk(0,ig)%ncmp,trim(mpl%black)
+      write(mpl%info,'(a16,a,i1)') '','Number of components: ',diag%blk(0,ig)%ncmp
       call mpl%flush
       do icmp=1,diag%blk(0,ig)%ncmp
          write(mpl%info,'(a16,a,i1)') '','Component : ',icmp
          call mpl%flush
          do il0=1,geom%nl0
             if (mpl%msv%isnot(diag%blk(0,ig)%a_l0(il0,icmp))) then
-               write(mpl%test,'(a19,a,i3,a,a,f10.2,a)') '','Level: ',il0,' ~> amplitude:  ', &
- & trim(mpl%peach),diag%blk(0,ig)%a_l0(il0,icmp),trim(mpl%black)
+               write(mpl%test,'(a19,a,i3,a,f10.2)') '','Level: ',il0,' ~> amplitude:  ',diag%blk(0,ig)%a_l0(il0,icmp)
                call mpl%flush
                if (mpl%msv%isnot(diag%blk(0,ig)%rh_l0(il0,icmp))) then
-                  write(mpl%test,'(a33,a,a,f10.2,a)') '','cor. hor. support:   ',trim(mpl%aqua), &
- & diag%blk(0,ig)%rh_l0(il0,icmp)*reqkm,trim(mpl%black)//' km'
+                  write(mpl%test,'(a33,a,f10.2,a)') '','cor. hor. support:   ',diag%blk(0,ig)%rh_l0(il0,icmp)*reqkm,' km'
                   call mpl%flush
                end if
                if (mpl%msv%isnot(diag%blk(0,ig)%rv_l0(il0,icmp))) then
-                  write(mpl%test,'(a33,a,a,f10.2,a)') '','cor. ver. support:   ',trim(mpl%aqua), &
- & diag%blk(0,ig)%rv_l0(il0,icmp),trim(mpl%black)//' vertical units'
+                  write(mpl%test,'(a33,a,f10.2,a)') '','cor. ver. support:   ',diag%blk(0,ig)%rv_l0(il0,icmp),' vertical units'
                   call mpl%flush
                end if
             end if
@@ -1145,30 +1142,27 @@ do ig=1,nam%ng
 
    do il0=1,geom%nl0
       if (mpl%msv%isnot(diag%blk(0,ig)%raw(1,1,geom%il0rz(il0),il0))) then
-         write(mpl%test,'(a16,a,i3,a,a,f10.2,a)') '','Level: ',il0,' ~> loc. at class zero: ', &
- & trim(mpl%peach),diag%blk(0,ig)%raw(1,1,geom%il0rz(il0),il0),trim(mpl%black)
+         write(mpl%test,'(a16,a,i3,a,f10.2)') '','Level: ',il0,' ~> loc. at class zero: ', &
+ & diag%blk(0,ig)%raw(1,1,geom%il0rz(il0),il0)
          call mpl%flush
       end if
    end do
    if (mpl%msv%isnot(diag%blk(0,ig)%ncmp)) then
-      write(mpl%info,'(a16,a,a,i1,a)') '','Number of components: ',trim(mpl%aqua),diag%blk(0,ig)%ncmp,trim(mpl%black)
+      write(mpl%info,'(a16,a,i1)') '','Number of components: ',diag%blk(0,ig)%ncmp
       call mpl%flush
       do icmp=1,diag%blk(0,ig)%ncmp
          write(mpl%info,'(a16,a,i1)') '','Component : ',icmp
          call mpl%flush
          do il0=1,geom%nl0
             if (mpl%msv%isnot(diag%blk(0,ig)%a_l0(il0,icmp))) then
-               write(mpl%test,'(a19,a,i3,a,a,f10.2,a)') '','Level: ',il0,' ~> amplitude:  ', &
- & trim(mpl%peach),diag%blk(0,ig)%a_l0(il0,icmp),trim(mpl%black)
+               write(mpl%test,'(a19,a,i3,a,f10.2)') '','Level: ',il0,' ~> amplitude:  ',diag%blk(0,ig)%a_l0(il0,icmp)
                call mpl%flush
                if (mpl%msv%isnot(diag%blk(0,ig)%rh_l0(il0,icmp))) then
-                  write(mpl%test,'(a33,a,a,f10.2,a)') '','loc. hor. support:   ',trim(mpl%aqua), &
- & diag%blk(0,ig)%rh_l0(il0,icmp)*reqkm,trim(mpl%black)//' km'
+                  write(mpl%test,'(a33,a,f10.2,a)') '','loc. hor. support:   ',diag%blk(0,ig)%rh_l0(il0,icmp)*reqkm,' km'
                   call mpl%flush
                end if
                if (mpl%msv%isnot(diag%blk(0,ig)%rv_l0(il0,icmp))) then
-                  write(mpl%test,'(a33,a,a,f10.2,a)') '','loc. ver. support:   ',trim(mpl%aqua), &
- & diag%blk(0,ig)%rv_l0(il0,icmp),trim(mpl%black)//' vertical units'
+                  write(mpl%test,'(a33,a,f10.2,a)') '','loc. ver. support:   ',diag%blk(0,ig)%rv_l0(il0,icmp),' vertical units'
                   call mpl%flush
                end if
             end if
@@ -1246,8 +1240,8 @@ do ig=1,nam%ng
 
    do il0=1,geom%nl0
       if (mpl%msv%isnot(diag%blk(0,ig)%hyb_coef_1(il0)).and.mpl%msv%isnot(diag%blk(0,ig)%hyb_coef_2(il0))) then
-         write(mpl%test,'(a16,a,i3,a,a,f4.2,a,f4.2,a)') '','Level: ',il0,' ~> hybrid coefficients: ',trim(mpl%peach), &
- & diag%blk(0,ig)%hyb_coef_1(il0),trim(mpl%black)//' / '//trim(mpl%peach),diag%blk(0,ig)%hyb_coef_2(il0),trim(mpl%black)
+         write(mpl%test,'(a16,a,i3,a,f4.2,a,f4.2)') '','Level: ',il0,' ~> hybrid coefficients: ',diag%blk(0,ig)%hyb_coef_1(il0), &
+ & ' / ',diag%blk(0,ig)%hyb_coef_2(il0)
          call mpl%flush
       end if
    end do

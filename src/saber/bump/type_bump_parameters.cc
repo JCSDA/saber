@@ -34,8 +34,6 @@ void bump_config_init_f90(eckit::LocalConfiguration * config) {
   // General section
   GeneralDef generalDef;
   eckit::LocalConfiguration generalConf;
-  // Add colors to the log (for display on terminal)
-  param(generalDef.color_log, generalConf);
   // Stream test messages into a dedicated channel
   param(generalDef.testing, generalConf);
   // Default seed for random numbers (0 for time-dependent seed)

@@ -71,7 +71,7 @@ void allocateMissingFields(oops::FieldSet3D & fset,
   oops::Log::trace() << "allocateMissingFields starting" << std::endl;
   for (const auto& var : varsToAllocate) {
     if (!fset.has(var.name())) {
-      oops::Log::info() << "Info     : Allocating " << var.name() << std::endl;
+      oops::Log::info() << "Allocating " << var.name() << std::endl;
       auto field = functionSpace.createField<double>(
                 atlas::option::name(var.name()) |
                 atlas::option::levels(varsWithLevels[var.name()].getLevels()));

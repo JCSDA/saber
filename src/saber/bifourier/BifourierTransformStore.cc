@@ -64,7 +64,7 @@ std::shared_ptr<BifourierTransformBase> BifourierTransformStore::setupTransform(
   // Compare with existing grid UIDs
   for (auto it = transforms().begin(); it != transforms().end(); ++it) {
     if (((*it)->gridUid() == gridUid) && ((*it)->nvz() == nvz)) {
-      oops::Log::info() << "Info     : Retrieved Bifourier transform with grid UID: " << gridUid
+      oops::Log::info() << "Retrieved Bifourier transform with grid UID: " << gridUid
         << " for " << nvz << "levels" << std::endl;
       oops::Log::trace() << classname() << "::setupTransform done" << std::endl;
       return (*it);
@@ -102,7 +102,7 @@ std::shared_ptr<BifourierTransformBase> BifourierTransformStore::retrieveTransfo
   // Compare with existing spectral UIDs
   for (auto it = transforms().begin(); it != transforms().end(); ++it) {
     if ((*it)->specUid() == specUid) {
-      oops::Log::info() << "Info     : Retrieved Bifourier transform with spectral UID: " << specUid
+      oops::Log::info() << "Retrieved Bifourier transform with spectral UID: " << specUid
         << " for any number of levels" << std::endl;
 
       oops::Log::trace() << classname() << "::setupTransform done" << std::endl;
@@ -139,7 +139,7 @@ std::shared_ptr<BifourierTransformBase> BifourierTransformStore::retrieveTransfo
   // Compare with existing spectral UIDs and number of levels
   for (auto it = transforms().begin(); it != transforms().end(); ++it) {
     if (((*it)->specUid() == specUid) && ((*it)->nvz() == nvz)) {
-      oops::Log::info() << "Info     : Retrieved Bifourier transform with spectral UID: " << specUid
+      oops::Log::info() << "Retrieved Bifourier transform with spectral UID: " << specUid
         << " for " << nvz << " levels" << std::endl;
 
       oops::Log::trace() << classname() << "::setupTransform done" << std::endl;

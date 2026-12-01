@@ -67,7 +67,7 @@ Geometry::Geometry(const eckit::Configuration & config,
 void Geometry::print(std::ostream & os) const {
   std::string prefix;
   if (os.rdbuf() == oops::Log::info().rdbuf()) {
-    prefix = "Info     : ";
+    prefix = "";
   }
   os << prefix <<  "Interpolation geometry grid:" << std::endl;
   os << prefix << "- name: " << grid_.name() << std::endl;

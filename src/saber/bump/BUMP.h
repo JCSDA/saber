@@ -15,7 +15,6 @@
 #include "atlas/functionspace.h"
 
 #include "eckit/config/Configuration.h"
-#include "eckit/log/Channel.h"
 
 #include "oops/base/FieldSets.h"
 #include "oops/base/GeometryData.h"

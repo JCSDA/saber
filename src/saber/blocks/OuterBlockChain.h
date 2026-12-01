@@ -167,7 +167,7 @@ OuterBlockChain::OuterBlockChain(const oops::Geometry<MODEL> & geom,
                                  std::shared_ptr<oops::FieldSets> fsetEns,
                                  const bool & centralDirectCalibration) {
   oops::Log::trace() << "OuterBlockChain ctor starting" << std::endl;
-  oops::Log::info() << "Info     : Creating outer blocks" << std::endl;
+  oops::Log::info() << "Creating outer blocks" << std::endl;
 
   // In addition to other configuration option pass model data information for vader
   // TODO(AS): check whether conf needs to be passed to the blocks (ideally not)
@@ -222,13 +222,13 @@ OuterBlockChain::OuterBlockChain(const oops::Geometry<MODEL> & geom,
                      *fsetEns);
     } else if (saberOuterBlockParams.doRead()) {
       // Read data
-      oops::Log::info() << "Info     : Read data" << std::endl;
+      oops::Log::info() << "Read data" << std::endl;
       outerBlocks_.back().first->read();
     }
 
     if (saberOuterBlockParams.forceWrite.value()) {
       // Write data
-      oops::Log::info() << "Info     : Write data" << std::endl;
+      oops::Log::info() << "Write data" << std::endl;
       outerBlocks_.back().first->write(geom, validModelGeom, currentOuterVars);
       outerBlocks_.back().first->write();
     }
@@ -246,11 +246,11 @@ OuterBlockChain::OuterBlockChain(const oops::Geometry<MODEL> & geom,
 
       if (applyLeftInverse) {
         // Left inverse multiplication on ensemble members
-        oops::Log::info() << "Info     : Left inverse multiplication on ensemble members"
+        oops::Log::info() << "Left inverse multiplication on ensemble members"
                         << std::endl;
         if (outerBlocks_.back().first->skipInverse()) {
             oops::Log::info()
-                    << "Info     : Warning: left inverse multiplication skipped for block "
+                    << "Warning: left inverse multiplication skipped for block "
                     << outerBlocks_.back().first->blockName() << std::endl;
         } else if (fsetEns) {
           for (size_t jj = 0; jj < fsetEns->size(); ++jj) {
@@ -290,7 +290,7 @@ void OuterBlockChain::calibrateBlock(const eckit::Configuration & conf,
 
   if (conf.getBool("iterative ensemble loading", false)) {
     // Iterative calibration
-    oops::Log::info() << "Info     : Iterative calibration" << std::endl;
+    oops::Log::info() << "Iterative calibration" << std::endl;
 
     // Initialization
     outerBlocks_.back().first->iterativeCalibrationInit();
@@ -315,16 +315,16 @@ void OuterBlockChain::calibrateBlock(const eckit::Configuration & conf,
     }
 
     // Finalization
-    oops::Log::info() << "Info     : Finalization" << std::endl;
+    oops::Log::info() << "Finalization" << std::endl;
     outerBlocks_.back().first->iterativeCalibrationFinal();
   } else {
     // Direct calibration
-    oops::Log::info() << "Info     : Direct calibration" << std::endl;
+    oops::Log::info() << "Direct calibration" << std::endl;
     outerBlocks_.back().first->directCalibration(fsetEns);
   }
 
   // Write calibration data
-  oops::Log::info() << "Info     : Write calibration data" << std::endl;
+  oops::Log::info() << "Write calibration data" << std::endl;
   outerBlocks_.back().first->write(geom, validModelGeom, currentOuterVars);
   outerBlocks_.back().first->write();
 

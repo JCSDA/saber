@@ -37,7 +37,7 @@ namespace {
 void gaussianShape(std::vector<double> & wavenumbers,
                    const double loc_rh) {
   // Transform wavenumbers into Gaussian
-  oops::Log::info() << "Info     : Horizontal localization length is "
+  oops::Log::info() << "Horizontal localization length is "
                     << loc_rh / 1000.0 << " km." << std::endl;
   const double standard_wavenumber = atlas::util::Earth::radius() / loc_rh;
   const double factor = 1.0 / (2 * std::pow(standard_wavenumber, 2));

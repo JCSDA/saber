@@ -84,14 +84,14 @@ BifourierTransformBase::BifourierTransformBase(const oops::GeometryData & gdata,
   ASSERT(gdata_.functionSpace().type() == "StructuredColumns");
 
   // Print active variables
-  oops::Log::info() << "Info     : New Bifourier transform" << std::endl;
+  oops::Log::info() << "New Bifourier transform" << std::endl;
   if (params_.biperParams.value()) {
-    oops::Log::info() << "Info     : - Internal biperiodization activated" << std::endl;
+    oops::Log::info() << "- Internal biperiodization activated" << std::endl;
   } else {
-    oops::Log::info() << "Info     : - No internal biperiodization" << std::endl;
+    oops::Log::info() << "- No internal biperiodization" << std::endl;
   }
-  oops::Log::info() << "Info     : - FFT backend: " << params_.fftBackend.value() << std::endl;
-  oops::Log::info() << "Info     : - Active variable: " << activeVars.variables() << std::endl;
+  oops::Log::info() << "- FFT backend: " << params_.fftBackend.value() << std::endl;
+  oops::Log::info() << "- Active variable: " << activeVars.variables() << std::endl;
 
   if (params_.biperParams.value()) {
     // Setup biperiodization implementation
@@ -2031,9 +2031,9 @@ void BifourierTransformBase::setupParallelizationInit() {
   const size_t nsMax = *std::max_element(nsPerTask_.begin(), nsPerTask_.end());
   if (nsMin > 0) {
     const double sImb = static_cast<double>(nsMax)/static_cast<double>(nsMin);
-    oops::Log::info() << "Info     : - Spectral imbalance (max/min): " << sImb << std::endl;
+    oops::Log::info() << "- Spectral imbalance (max/min): " << sImb << std::endl;
   } else {
-    oops::Log::info() << "Info     : - Some tasks have no wavenumber" << std::endl;
+    oops::Log::info() << "- Some tasks have no wavenumber" << std::endl;
   }
 
   oops::Log::trace() << classname() << "::setupParallelizationInit done" << std::endl;
@@ -2116,9 +2116,9 @@ void BifourierTransformBase::setupParallelizationFinal() {
   const size_t nwMax = *std::max_element(nwPerTask_.begin(), nwPerTask_.end());
   if (nwMin > 0) {
     const double wImb = static_cast<double>(nwMax)/static_cast<double>(nwMin);
-    oops::Log::info() << "Info     : - Total wavenumber imbalance (max/min): " << wImb << std::endl;
+    oops::Log::info() << "- Total wavenumber imbalance (max/min): " << wImb << std::endl;
   } else {
-    oops::Log::info() << "Info     : - Some tasks have no total wavenumber" << std::endl;
+    oops::Log::info() << "- Some tasks have no total wavenumber" << std::endl;
   }
 
   // Prepare covariance communicators
@@ -2208,8 +2208,8 @@ void BifourierTransformBase::setupLocalSpectralSpace() {
   specUid_ = generateSpectralUid(spFspace_, comm_);
 
   // Print UIDs
-  oops::Log::info() << "Info     : - UIDs: " << gridUid_ << " / " << specUid_ << std::endl;
-  oops::Log::info() << "Info     : - Number of levels for all variables: " << nvz_ << std::endl;
+  oops::Log::info() << "- UIDs: " << gridUid_ << " / " << specUid_ << std::endl;
+  oops::Log::info() << "- Number of levels for all variables: " << nvz_ << std::endl;
 
   // Allocate vectors
   jkVec_.resize(ns_);

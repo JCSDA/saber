@@ -316,7 +316,7 @@ integer :: iv,jv,iconf,rank,itest,it,ivv,jvv,ig
 integer,allocatable :: vbal_order(:)
 real(kind_real) :: real_scalar
 real(kind_real),allocatable :: loc_wgt(:,:)
-logical :: lverbose,color_log,found,valid,topdown
+logical :: lverbose,found,valid,topdown
 character(len=1024) :: lev2d
 character(len=:),allocatable :: str,str_bal,str_unbal
 character(len=:),allocatable :: str_array(:),str_array_row(:),str_array_col(:)
@@ -357,17 +357,6 @@ end if
 ! General section
 if (conf%get('general',section)) then
    if (lverbose) call print_section(mpl,section,'General')
-   if (section%has('color log')) then
-      call section%get_or_die('color log',color_log)
-      if (color_log) then
-         mpl%black = char(27)//'[0;0m'
-         mpl%green = char(27)//'[0;32m'
-         mpl%peach = char(27)//'[1;91m'
-         mpl%aqua = char(27)//'[1;36m'
-         mpl%purple = char(27)//'[1;35m'
-         mpl%wng_color = char(27)//'[0;37;42;1m'
-      end if
-   end if
    call nam%get(section,'testing',mpl%testing)
    call nam%get(section,'default seed',nam%default_seed)
    call nam%get(section,'reproducibility operators',nam%repro_ops)

@@ -357,7 +357,7 @@ void GeographicalMask::directCalibration(const oops::FieldSets &) {
   wgtFset_->name() = "weight";
 
   if (params_.filterParams.value()) {
-    oops::Log::info() << "Info     : Filtering weight" << std::endl;
+    oops::Log::info() << "Filtering weight" << std::endl;
 
     // Create configuration without tests for filter
     const ErrorCovarianceParametersBase defaultParamsBase;

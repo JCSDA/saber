@@ -56,11 +56,10 @@ BUMP::BUMP(const oops::GeometryData & geometryData,
   }
 #endif
   if (verbose_) {
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
-    oops::Log::info() << "Info     : +++ MPI tasks:      " << mpi << std::endl;
-    oops::Log::info() << "Info     : +++ OpenMP threads: " << omp << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
+    oops::Log::info() << "+++ MPI tasks:      " << mpi << std::endl;
+    oops::Log::info() << "+++ OpenMP threads: " << omp << std::endl;
   }
 
   // Initialization
@@ -257,15 +256,13 @@ BUMP::BUMP(const oops::GeometryData & geometryData,
 
     // Create BUMP instance
     if (verbose_) {
-      oops::Log::info() << "Info     :"
-                  << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                  << std::endl;
-      oops::Log::info() << "Info     : +++ Create BUMP instance " << (jgrid+1) << " / "
+      oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                        << std::endl;
+      oops::Log::info() << "+++ Create BUMP instance " << (jgrid+1) << " / "
                   << grids.size() << std::endl;
     }
     int keyBUMP = 0;
-    bump_create_f90(keyBUMP, &comm_, fspace_.get(), geometryData.fieldSet().get(), grid,
-      &oops::LibOOPS::instance().infoChannel(), &oops::LibOOPS::instance().testChannel());
+    bump_create_f90(keyBUMP, &comm_, fspace_.get(), geometryData.fieldSet().get(), grid);
     keyBUMP_.push_back(keyBUMP);
     ++jgrid;
   }
@@ -289,23 +286,20 @@ BUMP::BUMP(const oops::GeometryData & geometryData,
     // Set number of components
     for (size_t jgrid = 0; jgrid < keyBUMP_.size(); ++jgrid) {
       if (verbose_) {
-        oops::Log::info() << "Info     :"
-                    << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                    << std::endl;
-        oops::Log::info() << "Info     : +++ Set number of components for BUMP instance "
+        oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                          << std::endl;
+        oops::Log::info() << "+++ Set number of components for BUMP instance "
                      << (jgrid+1) << " / " << keyBUMP_.size() << std::endl;
       }
       bump_set_ncmp_f90(keyBUMP_[jgrid], ncmp);
     }
   }
   if (verbose_) {
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
-    oops::Log::info() << "Info     : +++ End of BUMP creation" << std::endl;
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
+    oops::Log::info() << "+++ End of BUMP creation" << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
   }
 
   oops::Log::trace() << classname() << "::BUMP done" << std::endl;
@@ -319,23 +313,20 @@ BUMP::~BUMP() {
   for (size_t jgrid = 0; jgrid < keyBUMP_.size(); ++jgrid) {
     if (keyBUMP_[jgrid] > 0) {
       if (verbose_) {
-        oops::Log::info() << "Info     :"
-                    << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                    << std::endl;
-        oops::Log::info() << "Info     : +++ Terminate BUMP instance " << (jgrid+1) << " / "
-                    << keyBUMP_.size() << std::endl;
+        oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                          << std::endl;
+        oops::Log::info() << "+++ Terminate BUMP instance " << (jgrid+1) << " / "
+                          << keyBUMP_.size() << std::endl;
       }
       bump_dealloc_f90(keyBUMP_[jgrid]);
     }
   }
   if (verbose_) {
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
-    oops::Log::info() << "Info     : +++ All BUMP instances terminated" << std::endl;
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
+    oops::Log::info() << "+++ All BUMP instances terminated" << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
   }
 
   oops::Log::trace() << classname() << "::~BUMP done" << std::endl;
@@ -451,16 +442,15 @@ void BUMP::addEnsemble(const oops::FieldSets & fsetEns) {
       // Initial message
       if (ie == 0) {
         if (verbose_) {
-          oops::Log::info() << "Info     :"
-                      << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                      << std::endl;
-          oops::Log::info() << "Info     : +++ Add ensemble members" << std::endl;
+          oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                            << std::endl;
+          oops::Log::info() << "+++ Add ensemble members" << std::endl;
         }
       }
 
       // Add member
       if (verbose_) {
-         oops::Log::info() << "Info     :        Member " << ie+1 << std::endl;
+         oops::Log::info() << "       Member " << ie+1 << std::endl;
       }
       bump_add_member_f90(keyBUMP_[jgrid], fsetEns[jj].fieldSet().get(), ie+1);
     }
@@ -485,10 +475,9 @@ void BUMP::iterativeUpdate(const oops::FieldSet3D & fset,
 
   // Print info
   if (verbose_) {
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
-    oops::Log::info() << "Info     : +++ Load member " << ie+1 << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
+    oops::Log::info() << "+++ Load member " << ie+1 << std::endl;
   }
 
   // Get driver keys
@@ -512,13 +501,11 @@ void BUMP::iterativeUpdate(const oops::FieldSet3D & fset,
 
   // Print info
   if (verbose_) {
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
-    oops::Log::info() << "Info     : +++ End of iterative update" << std::endl;
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
+    oops::Log::info() << "+++ End of iterative update" << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
   }
 
   oops::Log::trace() << classname() << "::iterativeUpdate done" << std::endl;
@@ -592,23 +579,20 @@ void BUMP::runDrivers() {
 
   for (size_t jgrid = 0; jgrid < keyBUMP_.size(); ++jgrid) {
     if (verbose_) {
-      oops::Log::info() << "Info     :"
-                  << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+      oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
                   << std::endl;
-      oops::Log::info() << "Info     : +++ Run drivers for BUMP instance " << (jgrid+1)
+      oops::Log::info() << "+++ Run drivers for BUMP instance " << (jgrid+1)
                   << " / " << keyBUMP_.size() << std::endl;
     }
     bump_run_drivers_f90(keyBUMP_[jgrid]);
     bump_partial_dealloc_f90(keyBUMP_[jgrid]);
   }
   if (verbose_) {
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
-    oops::Log::info() << "Info     : +++ End of BUMP drivers" << std::endl;
-    oops::Log::info() << "Info     :"
-                << " +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
-                << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
+    oops::Log::info() << "+++ End of BUMP drivers" << std::endl;
+    oops::Log::info() << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
+                      << std::endl;
   }
 
   oops::Log::trace() << classname() << "::runDrivers done" << std::endl;

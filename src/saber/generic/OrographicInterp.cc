@@ -69,7 +69,7 @@ OrographicInterp::OrographicInterp(const oops::GeometryData & outerGeometryData,
 
   // Process vertical coordinates
   for (const auto & vcField : vcFset) {
-    oops::Log::info() << "Info     : Process vertical coordinate " << vcField.name() << std::endl;
+    oops::Log::info() << "Process vertical coordinate " << vcField.name() << std::endl;
 
     // Get number of levels
     const size_t nz = vcField.shape(1);

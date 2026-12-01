@@ -178,8 +178,6 @@ class GeneralSection : public oops::Parameters {
   GeneralDef def;
 
  public:
-  // Add colors to the log (for display on terminal)
-  oops::Parameter<bool> color_log = param(def.color_log, this);
   // Stream test messages into a dedicated channel
   oops::Parameter<bool> testing = param(def.testing, this);
   // Default seed for random numbers (0 for time-dependent seed)

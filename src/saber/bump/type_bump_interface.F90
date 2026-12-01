@@ -37,8 +37,7 @@ contains
 ! Subroutine: bump_create_c
 !> Create
 !----------------------------------------------------------------------
-subroutine bump_create_c(key_bump,c_comm,c_afunctionspace,c_afieldset,c_conf,c_info_channel,c_test_channel) &
- & bind(c,name="bump_create_f90")
+subroutine bump_create_c(key_bump,c_comm,c_afunctionspace,c_afieldset,c_conf) bind(c,name="bump_create_f90")
 
 implicit none
 
@@ -48,8 +47,6 @@ type(c_ptr),intent(in),value :: c_comm           !< FCKIT MPI communicator wrapp
 type(c_ptr),intent(in),value :: c_afunctionspace !< Function space
 type(c_ptr),intent(in),value :: c_afieldset      !< SABER geometry fields
 type(c_ptr),intent(in),value :: c_conf           !< FCKIT configuration
-type(c_ptr),intent(in),value :: c_info_channel   !< ECKIT channel for info
-type(c_ptr),intent(in),value :: c_test_channel   !< ECKIT channel for test
 
 ! Local variables
 type(bump_type),pointer :: bump
@@ -66,10 +63,6 @@ call bump_registry%get(key_bump,bump)
 f_afunctionspace = atlas_functionspace(c_afunctionspace)
 f_fieldset = atlas_fieldset(c_afieldset)
 f_conf = fckit_configuration(c_conf)
-
-! Initialize log channels
-call bump%mpl%info_channel%reset_c_ptr(c_info_channel)
-call bump%mpl%test_channel%reset_c_ptr(c_test_channel)
 
 ! Call Fortran
 call bump%create(f_comm,f_afunctionspace,f_fieldset,f_conf)

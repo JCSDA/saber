@@ -47,24 +47,24 @@ State::State(const Geometry & geom,
   const util::DateTime vt(file.getString("date"));
   fields_.reset(new Fields(geom, vars, vt, true));
   if (file.has("filepath")) {
-    oops::Log::info() << "Info     : Create state from file" << std::endl;
+    oops::Log::info() << "Create state from file" << std::endl;
     fields_->read(file);
   } else if (file.has("constant value")) {
-    oops::Log::info() << "Info     : Create state with a constant value" << std::endl;
+    oops::Log::info() << "Create state with a constant value" << std::endl;
     fields_->constantValue(file.getDouble("constant value"));
   } else if (file.has("constant profile")) {
-    oops::Log::info() << "Info     : Create state with a constant profile" << std::endl;
+    oops::Log::info() << "Create state with a constant profile" << std::endl;
     fields_->constantValue(file.getDoubleVector("constant profile"));
   } else if (file.has("constant group-specific value")) {
-    oops::Log::info() << "Info     : Create state with a constant group-specific value"
+    oops::Log::info() << "Create state with a constant group-specific value"
                       << std::endl;
     fields_->constantValue(file);
   } else if (file.has("random sigma")) {
-    oops::Log::info() << "Info     : Create a random state" << std::endl;
+    oops::Log::info() << "Create a random state" << std::endl;
     fields_->random();
     *fields_ *= file.getDouble("random sigma");
   } else {
-    oops::Log::info() << "Info     : Create empty state" << std::endl;
+    oops::Log::info() << "Create empty state" << std::endl;
     fields_->zero();
   }
 

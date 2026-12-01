@@ -544,7 +544,7 @@ BiperiodizationImpl::BiperiodizationImpl(const oops::GeometryData & outerGeometr
   const double starty = yspec.getDouble("start");
   const double outerEndy = yspec.getDouble("end");
   const double dy = (outerEndy-starty)/static_cast<double>(outerNy-1);
-  oops::Log::info() << "Info     : Outer grid: " << std::endl;
+  oops::Log::info() << "Outer grid: " << std::endl;
   oops::Log::test() << "- xspace: " << xspec << std::endl;
   oops::Log::test() << "- yspace: " << yspec << std::endl;
   oops::Log::test() << "Outer grid size: " << outerGrid.size() << std::endl;
@@ -586,7 +586,7 @@ BiperiodizationImpl::BiperiodizationImpl(const oops::GeometryData & outerGeometr
 
   if (innerExtNx == outerExtNx && innerExtNy == outerExtNy) {
     // Same function space
-    oops::Log::info() << "Info     : Inner grid resolution = outer grid resolution" << std::endl;
+    oops::Log::info() << "Inner grid resolution = outer grid resolution" << std::endl;
     sameFs_ = true;
 
     // Copy grid
@@ -613,7 +613,7 @@ BiperiodizationImpl::BiperiodizationImpl(const oops::GeometryData & outerGeometr
     yspec.set("end", innerEndy);
     xspec.set("N", innerNx);
     yspec.set("N", innerNy);
-    oops::Log::info() << "Info     : Inner grid: " << std::endl;
+    oops::Log::info() << "Inner grid: " << std::endl;
     oops::Log::test() << "- xspace: " << xspec << std::endl;
     oops::Log::test() << "- yspace: " << yspec << std::endl;
 
@@ -621,11 +621,11 @@ BiperiodizationImpl::BiperiodizationImpl(const oops::GeometryData & outerGeometr
     atlas::grid::detail::grid::Structured::XSpace innerXSpace(xspec);
     atlas::grid::detail::grid::Structured::YSpace innerYSpace(yspec);
     innerGrid = atlas::StructuredGrid(innerXSpace, innerYSpace, outerFs.grid().projection());
-    oops::Log::test() << "Info     : Inner grid size: " << innerGrid.size() << std::endl;
+    oops::Log::test() << "Inner grid size: " << innerGrid.size() << std::endl;
 
     // Get outer Partitioner name
     const std::string outerPartitionerName = outerFs.distribution();
-    oops::Log::info() << "Info     : Outer partitioner: " << outerPartitionerName << std::endl;
+    oops::Log::info() << "Outer partitioner: " << outerPartitionerName << std::endl;
 
     // Get inner Partitioner name
     std::string innerPartitionerName;

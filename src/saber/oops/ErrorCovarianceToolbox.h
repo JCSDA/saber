@@ -295,7 +295,7 @@ template <typename MODEL> class ErrorCovarianceToolbox : public oops::Applicatio
   // Define maximum length of horizontal profile
   double maxLength = std::numeric_limits<double>::infinity();
   if (profileConf.has("maximum distance")) {
-    oops::Log::info() << "Info     : Reading user-provided maximum distance:" << std::endl;
+    oops::Log::info() << "Reading user-provided maximum distance:" << std::endl;
     maxLength = profileConf.getDouble("maximum distance");
   } else {
     // If no maximum length input is given, try to compute a default value from the grid
@@ -304,7 +304,7 @@ template <typename MODEL> class ErrorCovarianceToolbox : public oops::Applicatio
       const atlas::functionspace::StructuredColumns fs(fspace);
       if (fs.grid().name().compare(0, 1, "F") == 0 ||
           fs.grid().name().compare(0, 1, "O") == 0) {
-        oops::Log::info() << "Info     : maximum distance computed as twice the cell "
+        oops::Log::info() << "maximum distance computed as twice the cell "
                              "length at the Equator:" << std::endl;
         const int n = std::stoi(fs.grid().name().substr(1, std::string::npos));
         maxLength = atlas::util::Earth().radius() * M_PI / n;
@@ -312,14 +312,14 @@ template <typename MODEL> class ErrorCovarianceToolbox : public oops::Applicatio
     } else if (fspace.type() == "NodeColumns") {
       const atlas::functionspace::NodeColumns fs(fspace);
       if (fs.mesh().grid().name().compare(0, 7, "CS-LFR-") == 0) {
-        oops::Log::info() << "Info     : maximum distance computed as twice the cell "
+        oops::Log::info() << "maximum distance computed as twice the cell "
                              "length at the Equator:" << std::endl;
         const int n = std::stoi(fs.mesh().grid().name().substr(7, std::string::npos));
         maxLength = atlas::util::Earth().radius() * M_PI / n;
       }
     }
   }
-  oops::Log::info() << "Info     : maximum distance is " << maxLength << " m." << std::endl;
+  oops::Log::info() << "maximum distance is " << maxLength << " m." << std::endl;
 
   // Boolean flag to remove duplicate points (is isotropy for instance)
   const bool removeDuplicates = profileConf.getBool("remove duplicate distances",
@@ -536,9 +536,9 @@ template <typename MODEL> class ErrorCovarianceToolbox : public oops::Applicatio
     const size_t randomizationSize = *params.backgroundError.value().randomizationSize.value();
 
     if (randomizationSize > 0) {
-      oops::Log::info() << "Info     : " << std::endl;
-      oops::Log::info() << "Info     : Generate perturbations:" << std::endl;
-      oops::Log::info() << "Info     : -----------------------" << std::endl;
+      oops::Log::info() << "" << std::endl;
+      oops::Log::info() << "Generate perturbations:" << std::endl;
+      oops::Log::info() << "-----------------------" << std::endl;
 
       // Create increments
       Increment4D_ dx(geom, vars, xx.times(), xx.commTime());
@@ -584,7 +584,7 @@ template <typename MODEL> class ErrorCovarianceToolbox : public oops::Applicatio
             xp.write(outputStatesUpdated);
           }
 
-          oops::Log::info() << "Info     : " << std::endl;
+          oops::Log::info() << "" << std::endl;
         }
 
         // Square perturbation
@@ -594,12 +594,12 @@ template <typename MODEL> class ErrorCovarianceToolbox : public oops::Applicatio
         // Update variance
         variance += dxsq;
       }
-      oops::Log::info() << "Info     : " << std::endl;
+      oops::Log::info() << "" << std::endl;
 
       if (outputVariance != boost::none) {
-        oops::Log::info() << "Info     : Write randomized variance:" << std::endl;
-        oops::Log::info() << "Info     : --------------------------" << std::endl;
-        oops::Log::info() << "Info     : " << std::endl;
+        oops::Log::info() << "Write randomized variance:" << std::endl;
+        oops::Log::info() << "--------------------------" << std::endl;
+        oops::Log::info() << "" << std::endl;
         if (randomizationSize > 1) {
           // Normalize variance
           double rk_norm = 1.0/static_cast<double>(randomizationSize);

@@ -10,7 +10,7 @@
 module mo_netcdf_mod
 
 use, intrinsic :: iso_c_binding, only: c_int, c_float
-use fckit_log_module, only : fckit_log
+use logger_mod, only : oops_log
 use mo_cvtcoord_mod, only: cvt_coordinate_type
 
 ! -----------------------------------------------------------------------------
@@ -207,7 +207,7 @@ valid_time_local  = ""
 if (present(long_name)) long_name = ""
 
 write(output_message,*) "entering " // RoutineName // " " // trim(short_name)
-call fckit_log % debug(output_message)
+call oops_log % debug(output_message)
 
 nf = nf90_open(InFile, nf90_nowrite, ncid)
 call cvt_nc_err_rpt(nf, "open file " // trim(InFile))
@@ -325,7 +325,7 @@ DO i = 1, numatts
       if (ens_member < 0) then
         write(output_message,*) RoutineName, &
             "ens_member attribute value is negative."
-        call fckit_log % warning(output_message)
+        call oops_log % warning(output_message)
       end if
     end if
   case ("valid_time")
@@ -394,7 +394,7 @@ DO i = 1, numatts
       if (start_bin < 0) then
         write(output_message,*) RoutineName, &
           "start_bin attribute value is negative."
-        call fckit_log % warning(output_message)
+        call oops_log % warning(output_message)
       end if
     end if
   case ("final_bin")
@@ -405,7 +405,7 @@ DO i = 1, numatts
       if (final_bin < 0) then
         write(output_message,*) RoutineName, &
           "final_bin attribute value is negative."
-        call fckit_log % warning(output_message)
+        call oops_log % warning(output_message)
       end if
     end if
   case ("TimeEnsBinning")
@@ -423,7 +423,7 @@ DO i = 1, numatts
 
   case default
     write(output_message,*) RoutineName, " not reading attribute ", temp_name
-    call fckit_log % info(output_message)
+    call oops_log % info(output_message)
   end select
 end DO
 
@@ -515,7 +515,7 @@ nf = nf90_close(ncid)
 call cvt_nc_err_rpt(nf, "close file " // trim(InFile))
 
 write(output_message,*) "exiting "//RoutineName//" "//trim(short_name)
-call fckit_log % debug(output_message)
+call oops_log % debug(output_message)
 
 end subroutine cvt_nc_read_field_from_file
 

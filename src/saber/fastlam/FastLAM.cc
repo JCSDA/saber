@@ -72,7 +72,7 @@ FastLAM::FastLAM(const oops::GeometryData & geometryData,
   }
   comm_.allReduceInPlace(nx0_, eckit::mpi::max());
   comm_.allReduceInPlace(ny0_, eckit::mpi::max());
-  oops::Log::info() << "Info     : Regional grid size: " << nx0_ << "x" << ny0_ << std::endl;
+  oops::Log::info() << "Regional grid size: " << nx0_ << "x" << ny0_ << std::endl;
 
   if (params_.fspaceFromBkgVar.value()) {
     // Use the function space of a field of the background
@@ -102,7 +102,7 @@ FastLAM::FastLAM(const oops::GeometryData & geometryData,
     }
     comm_.allReduceInPlace(nx0Bkg_, eckit::mpi::max());
     comm_.allReduceInPlace(ny0Bkg_, eckit::mpi::max());
-    oops::Log::info() << "Info     : Background regional grid size: " << nx0Bkg_ << "x" << ny0Bkg_
+    oops::Log::info() << "Background regional grid size: " << nx0Bkg_ << "x" << ny0Bkg_
       << std::endl;
   } else {
     // Use geometry data function space
@@ -924,25 +924,25 @@ void FastLAM::directCalibration(const oops::FieldSets &) {
   setupReducedGrids();
 
   for (size_t jg = 0; jg < groups_.size(); ++jg) {
-    oops::Log::info() << "Info     : Setup of group " << groups_[jg].name_ << ":" << std::endl;
+    oops::Log::info() << "Setup of group " << groups_[jg].name_ << ":" << std::endl;
 
     // Print bins
-    oops::Log::info() << "Info     : - Horizontal bins: ";
+    oops::Log::info() << "- Horizontal bins: ";
     for (size_t jBin = 0; jBin < weight_.size()-1; ++jBin) {
       oops::Log::info() << data_[jg][jBin]->rh() << " < ";
     }
     oops::Log::info() << data_[jg][weight_.size()-1]->rh() << std::endl;
-    oops::Log::info() << "Info     : - Vertical bins: ";
+    oops::Log::info() << "- Vertical bins: ";
     for (size_t jBin = 0; jBin < weight_.size()-1; ++jBin) {
       oops::Log::info() << data_[jg][jBin]->rv() << " < ";
     }
     oops::Log::info() << data_[jg][weight_.size()-1]->rv() << std::endl;
 
     for (size_t jBin = 0; jBin < weight_.size(); ++jBin) {
-      oops::Log::info() << "Info     : * Bin #" << (jBin+1) << ":" << std::endl;
+      oops::Log::info() << "* Bin #" << (jBin+1) << ":" << std::endl;
 
       // Print normalized vertical coordinate
-      oops::Log::info() << "Info     :     Normalized vertical coordinate: ";
+      oops::Log::info() << "    Normalized vertical coordinate: ";
       for (size_t jz0 = 0; jz0 < groups_[jg].nz0_-1; ++jz0) {
         oops::Log::info() << data_[jg][jBin]->normVertCoord()[jz0] << " < ";
       }
@@ -991,7 +991,7 @@ void FastLAM::read() {
     // NetCDF file path
     std::string ncfilepath = *params_.dataFile.value();
     ncfilepath.append(".nc");
-    oops::Log::info() << "Info     : Reading file: " << ncfilepath << std::endl;
+    oops::Log::info() << "Reading file: " << ncfilepath << std::endl;
 
     // Open file
     if ((retval = nc_open(ncfilepath.c_str(), NC_NOWRITE, &ncid))) ERR(retval);
@@ -1025,25 +1025,25 @@ void FastLAM::read() {
   setupReducedGrids();
 
   for (size_t jg = 0; jg < groups_.size(); ++jg) {
-    oops::Log::info() << "Info     : Setup of group " << groups_[jg].name_ << ":" << std::endl;
+    oops::Log::info() << "Setup of group " << groups_[jg].name_ << ":" << std::endl;
 
     // Print bins
-    oops::Log::info() << "Info     : - Horizontal bins: ";
+    oops::Log::info() << "- Horizontal bins: ";
     for (size_t jBin = 0; jBin < weight_.size()-1; ++jBin) {
       oops::Log::info() << data_[jg][jBin]->rh() << " < ";
     }
     oops::Log::info() << data_[jg][weight_.size()-1]->rh() << std::endl;
-    oops::Log::info() << "Info     : - Vertical bins: ";
+    oops::Log::info() << "- Vertical bins: ";
     for (size_t jBin = 0; jBin < weight_.size()-1; ++jBin) {
       oops::Log::info() << data_[jg][jBin]->rv() << " < ";
     }
     oops::Log::info() << data_[jg][weight_.size()-1]->rv() << std::endl;
 
     for (size_t jBin = 0; jBin < weight_.size(); ++jBin) {
-      oops::Log::info() << "Info     : * Bin #" << (jBin+1) << ":" << std::endl;
+      oops::Log::info() << "* Bin #" << (jBin+1) << ":" << std::endl;
 
       // Print normalized vertical coordinate
-      oops::Log::info() << "Info     :     Normalized vertical coordinate: ";
+      oops::Log::info() << "    Normalized vertical coordinate: ";
       oops::Log::info() << data_[jg][jBin]->normVertCoord()[groups_[jg].nz0_-1] << std::endl;
 
       // Setup interpolation
@@ -1081,7 +1081,7 @@ void FastLAM::write() const {
     // NetCDF file path
     std::string ncfilepath = *params_.dataFile.value();
     ncfilepath.append(".nc");
-    oops::Log::info() << "Info     : Writing file: " << ncfilepath << std::endl;
+    oops::Log::info() << "Writing file: " << ncfilepath << std::endl;
 
     // Create file
     if ((retval = nc_create(ncfilepath.c_str(), NC_CLOBBER|NC_NETCDF4, &ncid))) ERR(retval);
@@ -1385,7 +1385,7 @@ void FastLAM::setupLengthScales() {
   }
 
   // Compute correlation
-  oops::Log::info() << "Info     : Correlation rh / rv:" << std::endl;
+  oops::Log::info() << "Correlation rh / rv:" << std::endl;
   for (size_t jg = 0; jg < groups_.size(); ++jg) {
     // Get fields
     atlas::Field rhField = (*rh_)[groups_[jg].name_];
@@ -1433,7 +1433,7 @@ void FastLAM::setupLengthScales() {
     }
 
     // Print result
-    oops::Log::info() << "Info     : - Group " << groups_[jg].name_ << ": " << cor << std::endl;
+    oops::Log::info() << "- Group " << groups_[jg].name_ << ": " << cor << std::endl;
   }
 
   oops::Log::trace() << classname() << "::setupLengthScales done" << std::endl;
@@ -1718,7 +1718,7 @@ void FastLAM::setupReducedGrids() {
         static_cast<size_t>(static_cast<double>(ny0Bkg_-1)/rfh[jg])+2);
       data_[jg][jBin]->nz() = std::min(groups_[jg].nz0_,
         static_cast<size_t>(static_cast<double>(groups_[jg].nz0_-1)/rfv[jg])+2);
-      oops::Log::info() << "Info     : Subgrid for group " << groups_[jg].name_
+      oops::Log::info() << "Subgrid for group " << groups_[jg].name_
         << ", layer #" << (jBin+1) << ": " << data_[jg][jBin]->nx() << " x "
         << data_[jg][jBin]->ny() << " x " << data_[jg][jBin]->nz() << std::endl;
     }

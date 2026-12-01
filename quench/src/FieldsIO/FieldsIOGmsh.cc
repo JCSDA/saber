@@ -43,7 +43,7 @@ void FieldsIOGmsh::write(const eckit::Configuration & conf,
   // GMSH file path
   std::string filePath = conf.getString("filepath");;
   filePath.append(".msh");
-  oops::Log::info() << "Info     : Writing file: " << filePath << std::endl;
+  oops::Log::info() << "Writing file: " << filePath << std::endl;
 
   // GMSH configuration
   const auto gmshConfig =

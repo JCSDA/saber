@@ -224,7 +224,7 @@ HybridBlockChain<MODEL>::HybridBlockChain(const oops::Geometry<MODEL> & geom,
   std::vector<size_t> ntasksPerComponent(nComponents, 0);
   std::vector<size_t> globalTaskOffsetPerComponent(nComponents+1, 0);
   if (parallelHybrid_) {
-    oops::Log::info() << "Info     : Creating Hybrid block in parallel" << std::endl;
+    oops::Log::info() << "Creating Hybrid block in parallel" << std::endl;
     // checks
     ASSERT(nComponents == parallelCovRelativeCpuWeight.size());
 
@@ -274,7 +274,7 @@ HybridBlockChain<MODEL>::HybridBlockChain(const oops::Geometry<MODEL> & geom,
       }
     }
 
-    oops::Log::info() << "Info     : Creating component " << myComponent_ + 1
+    oops::Log::info() << "Creating component " << myComponent_ + 1
                       << "/" << nComponents
                       << " of Hybrid block using " << tasksPerComponent
                       << " MPI tasks." << std::endl;
@@ -361,7 +361,7 @@ HybridBlockChain<MODEL>::HybridBlockChain(const oops::Geometry<MODEL> & geom,
     // Restore previous default MPI communicator for atlas
     eckit::mpi::setCommDefault(defaultSpaceComm.name().c_str());
   } else {
-    oops::Log::info() << "Info     : Creating Hybrid block serially" << std::endl;
+    oops::Log::info() << "Creating Hybrid block serially" << std::endl;
     // Create block geometry
     const oops::Geometry<MODEL> * hybridGeom = &geom;
     if (params.hybridGeometry.value()) {

@@ -445,7 +445,7 @@ void  write_1d_covariances(const eckit::mpi::Comm & comm,
       util::atlasArrayWriteData(netcdfGeneralIDs, netcdfVarIDs[3*iField+2], constCovView);
     }
 
-    oops::Log::info() << "Info     : covariance profiles written to file "
+    oops::Log::info() << "covariance profiles written to file "
                       << filePath << std::endl;
 
     int retval;

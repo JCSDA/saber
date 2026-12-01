@@ -33,7 +33,7 @@ OuterBlockChain::OuterBlockChain(const oops::GeometryData & outerGeometryData,
                                  const eckit::Configuration & conf,
                                  const std::vector<OuterBlockParametersWrapper> & params) {
   oops::Log::trace() << "OuterBlockChain generic ctor starting" << std::endl;
-  oops::Log::info() << "Info     : Creating outer blocks" << std::endl;
+  oops::Log::info() << "Creating outer blocks" << std::endl;
 
   // Note model data information is not passed to vader.
   // This could cause issues for blocks which depend on it.
@@ -70,13 +70,13 @@ OuterBlockChain::OuterBlockChain(const oops::GeometryData & outerGeometryData,
       calibrateBlock(fset4dXb);
     } else if (saberOuterBlockParams.doRead()) {
       // Read data
-      oops::Log::info() << "Info     : Read data" << std::endl;
+      oops::Log::info() << "Read data" << std::endl;
       outerBlocks_.back().first->read();
     }
 
     if (saberOuterBlockParams.forceWrite.value()) {
       // Write data
-      oops::Log::info() << "Info     : Write data" << std::endl;
+      oops::Log::info() << "Write data" << std::endl;
       outerBlocks_.back().first->write();
     }
 
@@ -118,7 +118,7 @@ std::tuple<const BlockParametersBase&, oops::Variables, oops::Variables>
 
   if (saberOuterBlockParams.reuseBlock.value()) {
     // Reuse an already created block
-    oops::Log::info() << "Info     : Reuse an already created block: "
+    oops::Log::info() << "Reuse an already created block: "
                       << saberOuterBlockParams.saberBlockName.value() << std::endl;
 
     // Find the target block, while checking for its unicity
@@ -143,13 +143,13 @@ std::tuple<const BlockParametersBase&, oops::Variables, oops::Variables>
                                              saberOuterBlockParams.rightInverse.value()));
   } else {
     // Creating outer block
-    oops::Log::info() << "Info     : Creating outer block: "
+    oops::Log::info() << "Creating outer block: "
                     << saberOuterBlockParams.saberBlockName.value() << std::endl;
 
     // Get required variables in xb, fg if needed
     const oops::Variables mandatoryStateVars = saberOuterBlockParams.mandatoryStateVars();
     if (!(mandatoryStateVars <= fset4dXb.variables())) {
-      oops::Log::info() << "Info     : Calling vader to populate trajectory variables for the "
+      oops::Log::info() << "Calling vader to populate trajectory variables for the "
                         << saberOuterBlockParams.saberBlockName.value() << std::endl;
       eckit::LocalConfiguration vaderCookbookConfig, vaderConfig;
       for (const auto & entry : saberDefaultCookbook) {
@@ -208,11 +208,11 @@ void OuterBlockChain::calibrateBlock(const oops::FieldSet4D & fset4dXb) {
   oops::FieldSets fsetEns(dates, fset4dXb.commTime(), ensmems, fset4dXb.commEns());
 
   // Direct calibration
-  oops::Log::info() << "Info     : Direct calibration (without ensemble)" << std::endl;
+  oops::Log::info() << "Direct calibration (without ensemble)" << std::endl;
   outerBlocks_.back().first->directCalibration(fsetEns);
 
   // Write calibration data
-  oops::Log::info() << "Info     : Write calibration data" << std::endl;
+  oops::Log::info() << "Write calibration data" << std::endl;
   outerBlocks_.back().first->write();
 
   oops::Log::trace() << "calibrateBlock done" << std::endl;
@@ -229,7 +229,7 @@ void OuterBlockChain::interpolateStates(
   if (util::getGridUid(innerGeometryData().functionSpace())
     != util::getGridUid(outerGeometryData.functionSpace())
     && saberOuterBlockParams.inverseVars.value().size() > 0) {
-    oops::Log::info() << "Info     : Left inverse multiplication on xb and fg" << std::endl;
+    oops::Log::info() << "Left inverse multiplication on xb and fg" << std::endl;
 
     // Apply left inverse
     for (size_t itime = 0; itime < fset4dXb.size(); ++itime) {
@@ -270,7 +270,7 @@ void OuterBlockChain::testLastOuterBlock(const eckit::Configuration & conf,
   // Inverse test
   const bool skipInverseTest = saberOuterBlockParams.skipInverseTest.value();
   if (conf.getBool("inverse test")) {
-    oops::Log::info() << "Info     : Inverse test" << std::endl;
+    oops::Log::info() << "Inverse test" << std::endl;
     if (skipInverseTest) {
       oops::Log::test() << "Skipping inverse test for block "
                         << outerBlocks_.back().first->blockName() << std::endl;

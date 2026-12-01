@@ -22,10 +22,6 @@ namespace bump {
 
 // General section
 struct GeneralDef {
-  // Add colors to the log (for display on terminal)
-  std::pair<const char *, bool> color_log =
-    std::make_pair("color log", false);
-
   // Stream test messages into a dedicated channel
   std::pair<const char *, bool> testing =
     std::make_pair("testing", false);

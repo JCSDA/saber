@@ -25,8 +25,6 @@ if( ENABLE_BUMP )
     tools_func.fypp
     tools_gc99.fypp
     tools_kinds.fypp
-    tools_log.cc
-    tools_log.fypp
     tools_netcdf.fypp
     tools_qsort.fypp
     tools_repro.fypp

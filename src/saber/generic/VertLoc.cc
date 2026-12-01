@@ -136,7 +136,7 @@ VertLoc::VertLoc(const oops::GeometryData & outerGeometryData,
         SqrtInnerProduct[i] = std::sqrt(InnerProduct[i]);
       }
     } else {
-      oops::Log::info() << "Info     : No valid mean pressure values at theta levels found"
+      oops::Log::info() << "No valid mean pressure values at theta levels found"
                         << std::endl;
     }
 
@@ -161,8 +161,8 @@ VertLoc::VertLoc(const oops::GeometryData & outerGeometryData,
                   << " non unit diagonal: " << i + 1<< "th element is "
                   << std::setprecision(15) << fv(i, i) << ". ";
           if (renormalizeDiagonal) {
-            oops::Log::info() << "Info     : " << message.str() << std::endl;
-            oops::Log::info() << "Info     : I now normalize by multiplying "
+            oops::Log::info() << "" << message.str() << std::endl;
+            oops::Log::info() << "I now normalize by multiplying "
                               << "associated row and column. " << std::endl;
             const double normalization = std::sqrt(1.0 / fv(i, i));
             for (int j = 0; j < nlevs_; ++j) {
@@ -240,7 +240,7 @@ VertLoc::VertLoc(const oops::GeometryData & outerGeometryData,
 
       // Print percentage of variance retained
       const double percentageRetained = 100 * retainedVariance / totalVariance;
-      oops::Log::info() << "Info     : Percentage of explained variance in "
+      oops::Log::info() << "Percentage of explained variance in "
                         << "pressure-weighted space is "
                         << std::setprecision(4) << percentageRetained << "%."
                         << std::endl;
@@ -632,7 +632,7 @@ void VertLoc::writeLocalization(
     t++;
   }
 
-  oops::Log::info() << "Info     : Localization data written to file "
+  oops::Log::info() << "Localization data written to file "
                     << filepath << std::endl;
 
   int retval;

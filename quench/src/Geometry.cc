@@ -244,8 +244,7 @@ Interpolation & Geometry::getInterpolation(const Geometry & tgtGeom) const {
 
   if (it != interpolations_.end()) {
     // Found existing interpolation
-    oops::Log::info() << "Info     : Found existing interpolation for UID: " << tgtGeomUid
-      << std::endl;
+    oops::Log::info() << "Found existing interpolation for UID: " << tgtGeomUid << std::endl;
 
     // Return interpolation
     oops::Log::trace() << classname() << "::getInterpolation done" << std::endl;
@@ -260,8 +259,7 @@ Interpolation & Geometry::getInterpolation(const Geometry & tgtGeom) const {
     std::shared_ptr<Interpolation> interpolation(new Interpolation(*this, tgtGeom));
 
     // Print interpolation type
-    oops::Log::info() << "Info     : New interpolation created for UID: " << tgtGeomUid
-      << std::endl;
+    oops::Log::info() << "New interpolation created for UID: " << tgtGeomUid << std::endl;
 
     // Store interpolation
     interpolations_.insert({tgtGeomUid, interpolation});
@@ -277,38 +275,34 @@ Interpolation & Geometry::getInterpolation(const Geometry & tgtGeom) const {
 void Geometry::print(std::ostream & os) const {
   oops::Log::trace() << classname() << "::print starting" << std::endl;
 
-  std::string prefix;
-  if (os.rdbuf() == oops::Log::info().rdbuf()) {
-    prefix = "Info     : ";
-  }
-  os << prefix <<  "Quench geometry grid:" << std::endl;
-  os << prefix << "- name: " << grid_.name() << std::endl;
-  os << prefix << "- size: " << grid_.size() << std::endl;
+  os << "Quench geometry grid:" << std::endl;
+  os << "- name: " << grid_.name() << std::endl;
+  os << "- size: " << grid_.size() << std::endl;
   if (!grid_.domain().global()) {
-    os << prefix << "Regional grid detected" << std::endl;
+    os << "Regional grid detected" << std::endl;
   }
   if (duplicatePoints_) {
-    os << prefix << "Duplicated points detected" << std::endl;
+    os << "Duplicated points detected" << std::endl;
   }
   if (partitioner_) {
-    os << prefix << "Partitioner:" << std::endl;
-    os << prefix << "- type: " << partitioner_.type() << std::endl;
+    os << "Partitioner:" << std::endl;
+    os << "- type: " << partitioner_.type() << std::endl;
   }
-  os << prefix << "Function space:" << std::endl;
-  os << prefix << "- type: " << functionSpace_.type() << std::endl;
-  os << prefix << "- halo: " << halo_ << std::endl;
-  os << prefix << "Groups: " << std::endl;
+  os << "Function space:" << std::endl;
+  os << "- type: " << functionSpace_.type() << std::endl;
+  os << "- halo: " << halo_ << std::endl;
+  os << "Groups: " << std::endl;
   for (size_t groupIndex = 0; groupIndex < groups_.size(); ++groupIndex) {
-    os << prefix << "- Group " << groupIndex << ":" << std::endl;
-    os << prefix << "  Vertical levels: " << std::endl;
-    os << prefix << "  - number: " << levels(groupIndex) << std::endl;
-    os << prefix << "  - vertCoord: " << groups_[groupIndex].vertCoordAvg_ << std::endl;
-    os << prefix << "  Mask size: " << static_cast<int>(groups_[groupIndex].gmaskSize_*100.0)
+    os << "- Group " << groupIndex << ":" << std::endl;
+    os << "  Vertical levels: " << std::endl;
+    os << "  - number: " << levels(groupIndex) << std::endl;
+    os << "  - vertCoord: " << groups_[groupIndex].vertCoordAvg_ << std::endl;
+    os << "  Mask size: " << static_cast<int>(groups_[groupIndex].gmaskSize_*100.0)
        << "%" << std::endl;
   }
 
   if (!modelData_.empty()) {
-    os << prefix << "Model data: " << modelData_ << std::endl;
+    os << "Model data: " << modelData_ << std::endl;
   }
 
   oops::Log::trace() << classname() << "::print done" << std::endl;

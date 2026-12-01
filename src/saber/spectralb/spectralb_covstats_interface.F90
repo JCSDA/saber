@@ -7,7 +7,7 @@
 subroutine c_calculatingSqrtB(N, inBoutU) &
  & bind(c,name="calculatingSqrtB_f90")
 
-use fckit_log_module, only: fckit_log
+use logger_mod, only: oops_log
 use, intrinsic :: iso_c_binding, only : c_int, c_double
 
 implicit none
@@ -25,7 +25,7 @@ integer :: info
 call dpotrf("L", N, inBoutU, N, info)
 
 if (info /= 0) then
-  call fckit_log%error("c_calculatingSqrtB LAPACK routine dpotrf failed")
+  call oops_log%error("c_calculatingSqrtB LAPACK routine dpotrf failed")
   call abor1_ftn("c_calculatingSqrtB LAPACK routine dpotrf failed")
 end if
 

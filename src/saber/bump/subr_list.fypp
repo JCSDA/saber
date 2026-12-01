@@ -727,7 +727,6 @@
 #:set subr_list = subr_list + ["bint_deallocate_outgrid"]
 #:set subr_list = subr_list + ["bint_delete"]
 #:set subr_list = subr_list + ["bint_dummy_final"]
-#:set subr_list = subr_list + ["log_write_log"]
 #:set subr_list = subr_list + ["atlas_get_global_grid"]
 #:set subr_list = subr_list + ["atlas_get_regional_grid"]
 #:set subr_list = subr_list + ["atlas_field_to_array_int"]

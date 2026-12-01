@@ -879,7 +879,7 @@ void Fields::dirac(const eckit::Configuration & config) {
       }
       geom_.getComm().allReduceInPlace(lonDir, eckit::mpi::sum());
       geom_.getComm().allReduceInPlace(latDir, eckit::mpi::sum());
-      oops::Log::info() << "Info     : Dirac point #" << jdir << ": " << lonDir << " / " << latDir
+      oops::Log::info() << "Dirac point #" << jdir << ": " << lonDir << " / " << latDir
         << " / " << level[jdir] << std::endl;
     }
   }
@@ -1254,13 +1254,9 @@ void Fields::print(std::ostream & os) const {
 
   // Print header
   os << std::endl;
-  std::string prefix;
-  if (os.rdbuf() == oops::Log::info().rdbuf()) {
-    prefix = "Info     : ";
-  }
-  os << prefix << "  Geometry: " << geom_.grid().name() << " [" << geom_.grid().size() << "]"
+  os << "  Geometry: " << geom_.grid().name() << " [" << geom_.grid().size() << "]"
     << std::endl;
-  os << prefix << "  Fields:";
+  os << "  Fields:";
 
   // Get owned view
   const auto ownedView = atlas::array::make_view<int, 2>(geom_.fields()["owned"]);
@@ -1326,27 +1322,27 @@ void Fields::print(std::ostream & os) const {
     // Print results
     const double tiny = 1.0e-12*std::max({std::abs(zzmin), std::abs(zzmax), std::abs(zzave),
       std::abs(zzstd)});
-    os << prefix << "  - " << var.name() << " (" << field.shape(1) << " levels):" << std::endl;
+    os << "  - " << var.name() << " (" << field.shape(1) << " levels):" << std::endl;
     if (std::abs(zzmin) < tiny) {
-      os << prefix << "    + min close to zero" << std::endl;
+      os << "    + min close to zero" << std::endl;
     } else {
-      os << prefix << "    + min    = " << zzmin << std::endl;
+      os << "    + min    = " << zzmin << std::endl;
     }
     if (std::abs(zzmax) < tiny) {
-      os << prefix << "    + max close to zero" << std::endl;
+      os << "    + max close to zero" << std::endl;
     } else {
-      os << prefix << "    + max    = " << zzmax << std::endl;
+      os << "    + max    = " << zzmax << std::endl;
     }
     if (zzmin != zzmax) {
       if (std::abs(zzave) < tiny) {
-        os << prefix << "    + mean close to zero" << std::endl;
+        os << "    + mean close to zero" << std::endl;
       } else {
-        os << prefix << "    + mean   = " << zzave << std::endl;
+        os << "    + mean   = " << zzave << std::endl;
       }
       if (std::abs(zzstd) < tiny) {
-        os << prefix << "    + stddev close to zero" << std::endl;
+        os << "    + stddev close to zero" << std::endl;
       } else {
-        os << prefix << "    + stddev = " << zzstd << std::endl;
+        os << "    + stddev = " << zzstd << std::endl;
       }
     }
   }

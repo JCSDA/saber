@@ -1709,8 +1709,7 @@ type(ens_type),intent(inout),optional :: ens !< Ensemble
 integer :: il0,jc3,jc4,ildwv,jldwv,ival,nc1_valid
 real(kind_real),allocatable :: ldwv_to_lon(:),ldwv_to_lat(:)
 logical :: valid
-character(len=8) :: ivalformat
-character(len=1024) :: color
+character(len=4) :: ivalformat
 
 ! Set name
 @:set_name(samp_setup)
@@ -1828,7 +1827,7 @@ else
       ! Print results
       write(mpl%info,'(a7,a)') '','Sampling efficiency (%):'
       call mpl%flush
-      write(mpl%info,'(a10,a,a,f10.2,a)') '','Class size: ',trim(mpl%aqua),nam%dc*reqkm,trim(mpl%black)//' km'
+      write(mpl%info,'(a10,a,f10.2,a)') '','Class size: ',nam%dc*reqkm,' km'
       call mpl%flush
       do il0=1,geom%nl0
          write(mpl%info,'(a10,a,i3,a)') '','Level ',il0,':'
@@ -1841,19 +1840,11 @@ else
                call mpl%f_comm%allreduce(nc1_valid,fckit_mpi_sum())
                ival = int(hundred*real(nc1_valid,kind_real)/real(samp%nc1,kind_real))
                if (ival==100) then
-                  ivalformat = '(a,i3,a)'
+                  ivalformat = '(i3)'
                else
-                  ivalformat = '(a,i2,a)'
+                  ivalformat = '(i2)'
                end if
-               if (nc1_valid>=samp%nc1/2) then
-                  ! Sucessful sampling
-                  color = mpl%green
-               else
-                 ! Insufficient sampling
-                 color = mpl%peach
-               end if
-               if (jc3==1) color = ' '//trim(color)
-               write(mpl%test,ivalformat) trim(color),ival,trim(mpl%black)
+               write(mpl%test,ivalformat) ival
                call mpl%flush(newl=.false.)
                if (jc3<nam%nc3) then
                   write(mpl%test,'(a)') '-'

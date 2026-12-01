@@ -11,7 +11,6 @@
 #include "atlas/functionspace.h"
 
 #include "eckit/config/Configuration.h"
-#include "eckit/log/Channel.h"
 #include "eckit/mpi/Comm.h"
 
 namespace saber {
@@ -23,8 +22,7 @@ extern "C" {
   void bump_create_f90(int &, const eckit::mpi::Comm *,
                        const atlas::functionspace::FunctionSpaceImpl *,
                        const atlas::field::FieldSetImpl *,
-                       const eckit::Configuration &,
-                       eckit::Channel *, eckit::Channel *);
+                       const eckit::Configuration &);
   void bump_add_member_f90(const int &, const atlas::field::FieldSetImpl *,
                            const int &);
   void bump_update_vbal_cov_f90(const int &, const atlas::field::FieldSetImpl *,

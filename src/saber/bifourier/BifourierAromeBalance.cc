@@ -268,7 +268,7 @@ void BifourierAromeBalance::read() {
     trans_->scatterCov(sQTpsuGlb, sQTpsuField, true);
 
     // Broadcast fact1
-    oops::Log::info() << "Info     : Broadcast fact1" << std::endl;
+    oops::Log::info() << "Broadcast fact1" << std::endl;
     comm_.broadcast(fact1IAL.begin(), fact1IAL.end(), 0);
 
     // Global IAL / spectral conversion

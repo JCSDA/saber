@@ -129,7 +129,7 @@ CentralBlockWrapper::CentralBlockWrapper(const oops::GeometryData & outerGeom,
          strategy_ == "duplicated and weighted" ||
          strategy_ == "crossed");
 
-  oops::Log::info() << "Info     : CentralBlockWrapper using multivariate strategy: "
+  oops::Log::info() << "CentralBlockWrapper using multivariate strategy: "
                     << strategy_ << std::endl;
   // Check if it's a single group
   if (params.singleBlock.value() && (strategy_ != "single")) {
@@ -148,7 +148,7 @@ CentralBlockWrapper::CentralBlockWrapper(const oops::GeometryData & outerGeom,
 
   if (params.singleBlock.value()) {
     // Single block case
-    oops::Log::info() << "Info     : Creating single central block." << std::endl;
+    oops::Log::info() << "Creating single central block." << std::endl;
 
     // Number of groups
     ngroup_ = 1;
@@ -179,7 +179,7 @@ CentralBlockWrapper::CentralBlockWrapper(const oops::GeometryData & outerGeom,
     // Loop over groups
     for (const auto & groupParams : *params.groups.value()) {
       // Get group variables names
-      oops::Log::info() << "Info     : Creating multivariate central block group: "
+      oops::Log::info() << "Creating multivariate central block group: "
                         << groupParams.groupName.value() << std::endl;
       const oops::Variables varNames = groupParams.variables.value();
 
@@ -360,10 +360,10 @@ CentralBlockWrapper::CentralBlockWrapper(const oops::GeometryData & outerGeom,
 
         // Cholesky decomposition
         wgtSqrt_.push_back(wgt.llt().matrixL());
-        oops::Log::info() << "Info     : Weights square-root matrix for group "
+        oops::Log::info() << "Weights square-root matrix for group "
                         << groupNames_.back() << " :" << std::endl;
         for (const auto row : wgtSqrt_.back().rowwise()) {
-          oops::Log::info() << "Info     : " << row << std::endl;
+          oops::Log::info() << "" << row << std::endl;
         }
       }
     }
@@ -1063,7 +1063,7 @@ void CentralBlockWrapper::calibrateBlock(const oops::FieldSet4D & fset4dXb) {
   oops::FieldSets fsetEns(dates, fset4dXb.commTime(), ensmems, fset4dXb.commEns());
 
   // Direct calibration
-  oops::Log::info() << "Info     : Direct calibration (without ensemble)" << std::endl;
+  oops::Log::info() << "Direct calibration (without ensemble)" << std::endl;
   this->directCalibration(fsetEns);
 
   oops::Log::trace() << "CentralBlockWrapper::calibrateBlock done" << std::endl;
@@ -1114,7 +1114,7 @@ void CentralBlockWrapper::adjointTest(const double & globalAdjointTolerance) con
     // Compute adjoint test
     const double dp1 = fset1.dot_product_with(fset2Save, centralVars);
     const double dp2 = fset2.dot_product_with(fset1Save, centralVars);
-    oops::Log::info() << std::setprecision(16) << "Info     : Adjoint test: (Ax)^t y = " << dp1
+    oops::Log::info() << std::setprecision(16) << "Adjoint test: (Ax)^t y = " << dp1
                       << ": x^t (Ay) = " << dp2 << " : adjoint tolerance = "
                       << adjointTolerance << std::endl;
     oops::Log::test() << "Adjoint test for block " << groupCentralBlocks_[igroup]->blockName();
@@ -1160,7 +1160,7 @@ void CentralBlockWrapper::adjointTest(const double & globalAdjointTolerance) con
     // Compute adjoint test
     const double dp1 = fset1.dot_product_with(fset2Save, outerVars_);
     const double dp2 = fset2.dot_product_with(fset1Save, outerVars_);
-    oops::Log::info() << std::setprecision(16) << "Info     : Adjoint test: (Ax)^t y = " << dp1
+    oops::Log::info() << std::setprecision(16) << "Adjoint test: (Ax)^t y = " << dp1
                       << ": x^t (Ay) = " << dp2 << " : adjoint tolerance = "
                       << adjointTolerance << std::endl;
     oops::Log::test() << "Adjoint test for the multivariate central block";
@@ -1210,7 +1210,7 @@ void CentralBlockWrapper::sqrtTest(const double & globalSqrtTolerance) const {
 
     // Create control vector for this group
     const size_t ctlVecSize = groupCentralBlocks_[igroup]->ctlVecSize();
-    oops::Log::info() << "Info     : Control vector size for block "
+    oops::Log::info() << "Control vector size for block "
                       << groupCentralBlocks_[igroup]->blockName() << ": "
                       << ctlVecSize << std::endl;
     atlas::Field ctlVec = atlas::Field("genericCtlVec",
@@ -1243,7 +1243,7 @@ void CentralBlockWrapper::sqrtTest(const double & globalSqrtTolerance) const {
       dp2 += view(jnode)*viewSave(jnode);
     }
     geomData.comm().allReduceInPlace(dp2, eckit::mpi::sum());
-    oops::Log::info() << std::setprecision(16) << "Info     : Square-root test: y^t (Ux) = " << dp1
+    oops::Log::info() << std::setprecision(16) << "Square-root test: y^t (Ux) = " << dp1
                       << ": x^t (U^t y) = " << dp2 << " : square-root tolerance = "
                       << sqrtTolerance << std::endl;
     const bool adjComparison = (std::abs(dp1-dp2)/std::abs(0.5*(dp1+dp2)) < sqrtTolerance);
@@ -1258,9 +1258,9 @@ void CentralBlockWrapper::sqrtTest(const double & globalSqrtTolerance) const {
     const bool sqrtComparison = fset.compare_with(fsetSave, sqrtTolerance,
                                                   util::ToleranceType::relative);
     if (sqrtComparison) {
-      oops::Log::info() << "Info     : Square-root test passed: U U^t x == B x" << std::endl;
+      oops::Log::info() << "Square-root test passed: U U^t x == B x" << std::endl;
     } else {
-      oops::Log::info() << "Info     : Square-root test failed: U U^t x != B x" << std::endl;
+      oops::Log::info() << "Square-root test failed: U U^t x != B x" << std::endl;
     }
 
     // Print results
@@ -1297,7 +1297,7 @@ void CentralBlockWrapper::sqrtTest(const double & globalSqrtTolerance) const {
 
     // Create control vector for this group
     const size_t ctlVecSize = this->ctlVecSize();
-    oops::Log::info() << "Info     : Control vector size for the multivariate central block: "
+    oops::Log::info() << "Control vector size for the multivariate central block: "
                       << ctlVecSize << std::endl;
     atlas::Field ctlVec = atlas::Field("genericCtlVec",
                                        atlas::array::make_datatype<double>(),
@@ -1329,7 +1329,7 @@ void CentralBlockWrapper::sqrtTest(const double & globalSqrtTolerance) const {
       dp2 += view(jnode)*viewSave(jnode);
     }
     geometryData_.comm().allReduceInPlace(dp2, eckit::mpi::sum());
-    oops::Log::info() << std::setprecision(16) << "Info     : Square-root test: y^t (Ux) = " << dp1
+    oops::Log::info() << std::setprecision(16) << "Square-root test: y^t (Ux) = " << dp1
                       << ": x^t (U^t y) = " << dp2 << " : square-root tolerance = "
                       << sqrtTolerance << std::endl;
     const bool adjComparison = (std::abs(dp1-dp2)/std::abs(0.5*(dp1+dp2)) < sqrtTolerance);
@@ -1344,9 +1344,9 @@ void CentralBlockWrapper::sqrtTest(const double & globalSqrtTolerance) const {
     const bool sqrtComparison = fset.compare_with(fsetSave, sqrtTolerance,
                                                   util::ToleranceType::relative);
     if (sqrtComparison) {
-      oops::Log::info() << "Info     : Square-root test passed: U U^t x == B x" << std::endl;
+      oops::Log::info() << "Square-root test passed: U U^t x == B x" << std::endl;
     } else {
-      oops::Log::info() << "Info     : Square-root test failed: U U^t x != B x" << std::endl;
+      oops::Log::info() << "Square-root test failed: U U^t x != B x" << std::endl;
     }
 
     // Print results

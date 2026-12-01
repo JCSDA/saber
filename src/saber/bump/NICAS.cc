@@ -164,10 +164,10 @@ std::vector<std::pair<eckit::LocalConfiguration, oops::FieldSet3D>> NICAS::field
     = bumpParams_.outputModelFilesConf.value().get_value_or({});
   if (outputModelFilesConf.size() > 0) {
     // Print log info
-    oops::Log::info() << "Info     : "
+    oops::Log::info() << ""
                       << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
                       << std::endl;
-    oops::Log::info() << "Info     : +++ Get parameters from BUMP"
+    oops::Log::info() << "+++ Get parameters from BUMP"
                       << std::endl;
   }
 
@@ -177,10 +177,10 @@ std::vector<std::pair<eckit::LocalConfiguration, oops::FieldSet3D>> NICAS::field
 
   if (outputModelFilesConf.size() > 0) {
     // Print log info
-    oops::Log::info() << "Info     : "
+    oops::Log::info() << ""
                       << "+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++"
                       << std::endl;
-    oops::Log::info() << "Info     : +++ Write files"
+    oops::Log::info() << "+++ Write files"
                       << std::endl;
   }
   oops::Log::trace() << classname() << "::fieldsToWrite done" << std::endl;

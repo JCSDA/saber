@@ -61,20 +61,20 @@ open(iultmp,file=cdfile,form="unformatted",convert="big_endian")
 
 ! Read and check clid
 read(iultmp) clid
-write(*,"(a,a)") "Info     : - GSA ID: ",clid
+write(*,"(a,a)") "- GSA ID: ",clid
 if (clid /= "ALADIN98") call abor1_ftn("bad id in gsa file")
 
 ! Read description
 read(iultmp) clcom
-write(*,"(a,a)") "Info     : - Description : ",clcom
+write(*,"(a,a)") "- Description : ",clcom
 
 ! Read center and date
 read(iultmp) iorig,idate,itime,inbset
-write(*,"(a,i3)") "Info     : - Center: ",iorig
-write(*,"(a,i8,a,i6)") "Info     : - Date/time: ",idate," / ",itime
+write(*,"(a,i3)") "- Center: ",iorig
+write(*,"(a,i8,a,i6)") "- Date/time: ",idate," / ",itime
 
 ! Read gsa set 0: model geometry definition
-write(*,"(a)") "Info     : - Reading gsa set 0: model geometry definition"
+write(*,"(a)") "- Reading gsa set 0: model geometry definition"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -85,14 +85,14 @@ if ((idim1 /= 1).or.(idim2 /= 13).or.(ipar1 /= 50).or.(ipar2 /= 0).or.(itypdi1 /
 end if
 read(iultmp) elon1,elat1,elon2,elat2,elon0,elat0,ndgl,ndlon,ndgux,ndlux,nsmax_file,nmsmax,nflev_file,itestwd
 if (itestwd /= ichkwd) call abor1_ftn("bad gsa control word")
-write(*,"(a,i5,a,i3)") "Info     : - File geometry : nsmax =",nsmax_file," / nflev =",nflev_file
+write(*,"(a,i5,a,i3)") "- File geometry : nsmax =",nsmax_file," / nflev =",nflev_file
 
 ! Check sizes
 if (nsmax_file /= nsmax_file) call abor1_ftn("inconsistent number of total wavenumbers in balance file")
 if (nflev /= nflev_file) call abor1_ftn("inconsistent number of levels in balance file")
 
 ! Read gsa set 1: header
-write(*,"(a)") "Info     : - Reading gsa set 1: fact1"
+write(*,"(a)") "- Reading gsa set 1: fact1"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,kspec2g_file,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -108,7 +108,7 @@ read(iultmp) (fact1(jj),jj=1,kspec2g),itestwd
 if (itestwd /= ichkwd) call abor1_ftn("bad gsa control word")
 
 ! Read gsa set 2: header
-write(*,"(a)") "Info     : - Reading gsa set 2: sdivpb"
+write(*,"(a)") "- Reading gsa set 2: sdivpb"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -125,7 +125,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 3: header
-write(*,"(a)") "Info     : - Reading gsa set 3: stpspb"
+write(*,"(a)") "- Reading gsa set 3: stpspb"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -140,7 +140,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 4: header
-write(*,"(a)") "Info     : - Reading gsa set 4: stpsdivu"
+write(*,"(a)") "- Reading gsa set 4: stpsdivu"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -155,7 +155,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 5: header
-write(*,"(a)") "Info     : - Reading gsa set 5: sqpb"
+write(*,"(a)") "- Reading gsa set 5: sqpb"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -170,7 +170,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 6: header
-write(*,"(a)") "Info     : - Reading gsa set 6: sqdivu"
+write(*,"(a)") "- Reading gsa set 6: sqdivu"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -185,7 +185,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 7: header
-write(*,"(a)") "Info     : - Reading gsa set 7: sqtpsu"
+write(*,"(a)") "- Reading gsa set 7: sqtpsu"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -280,7 +280,7 @@ write(iultmp) clcom
 write(iultmp) iorig,idate,itime,8
 
 ! Write gsa set 0: model geometry definition
-write(*,"(a)") "Info     : - Writing gsa set 0: model geometry definition"
+write(*,"(a)") "- Writing gsa set 0: model geometry definition"
 write(iultmp) 1,iweight,0,1,0
 write(iultmp) 1,13,50,0,0,0
 write(iultmp)
@@ -288,7 +288,7 @@ write(iultmp)
 write(iultmp) elon1,elat1,elon2,elat2,elon0,elat0,ndgl,ndlon,ndgux,ndlux,nsmax,nmsmax,nflev,ichkwd
 
 ! Write gsa set 1: header
-write(*,"(a)") "Info     : - Writing gsa set 1: fact1"
+write(*,"(a)") "- Writing gsa set 1: fact1"
 write(iultmp) 1,iweight,4,4,1
 write(iultmp) 1,kspec2g,15,4,0,3
 write(iultmp)
@@ -300,7 +300,7 @@ write(iultmp) (fact1(jj),jj=1,kspec2g),ichkwd
 if (ichkwd/=ichkwd) call abor1_ftn("bad gsa control word")
 
 ! Write gsa set 2: header
-write(*,"(a)") "Info     : - Writing gsa set 2: sdivpb"
+write(*,"(a)") "- Writing gsa set 2: sdivpb"
 write(iultmp) nsmax+1,iweight,5,2,1
 write(iultmp) nflev,nflev,11,15,1,1
 write(iultmp) (zpres(jj),jj=1,nflev)
@@ -313,7 +313,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 3: header
-write(*,"(a)") "Info     : - Writing gsa set 3: stpspb"
+write(*,"(a)") "- Writing gsa set 3: stpspb"
 write(iultmp) nsmax+1,iweight,5,2,1
 write(iultmp) nflev+1,nflev,13,15,1,1
 write(iultmp) (zpres(jj),jj=1,nflev+1)
@@ -326,7 +326,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 4: header
-write(*,"(a)") "Info     : - Writing gsa set 4: stpsdivu"
+write(*,"(a)") "- Writing gsa set 4: stpsdivu"
 write(iultmp) nsmax+1,iweight,5,2,1
 write(iultmp) nflev+1,nflev,13,12,1,1
 write(iultmp) (zpres(jj),jj=1,nflev+1)
@@ -339,7 +339,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 5: header
-write(*,"(a)") "Info     : - Writing gsa set 5: sqpb"
+write(*,"(a)") "- Writing gsa set 5: sqpb"
 write(iultmp) nsmax+1,iweight,5,2,1
 write(iultmp) nflev,nflev,16,15,1,1
 write(iultmp) (zpres(jj),jj=1,nflev)
@@ -352,7 +352,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 6: header
-write(*,"(a)") "Info     : - Writing gsa set 6: sqdivu"
+write(*,"(a)") "- Writing gsa set 6: sqdivu"
 write(iultmp) nsmax+1,iweight,5,2,1
 write(iultmp) nflev,nflev,16,12,1,1
 write(iultmp) (zpres(jj),jj=1,nflev)
@@ -365,7 +365,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 7: header
-write(*,"(a)") "Info     : - Writing gsa set 7: sqtpsu"
+write(*,"(a)") "- Writing gsa set 7: sqtpsu"
 write(iultmp) nsmax+1,iweight,5,2,1
 write(iultmp) nflev,nflev+1,16,14,1,1
 write(iultmp) (zpres(jj),jj=1,nflev)
@@ -423,20 +423,20 @@ open(iultmp,file=cdfile,form="unformatted",convert="big_endian")
 
 ! Read and check clid
 read(iultmp) clid
-write(*,"(a,a)") "Info     : - GSA ID: ",clid
+write(*,"(a,a)") "- GSA ID: ",clid
 if (clid /= "ALADIN98") call abor1_ftn("bad id in gsa file")
 
 ! Read description
 read(iultmp) clcom
-write(*,"(a,a)") "Info     : - Description : ",clcom
+write(*,"(a,a)") "- Description : ",clcom
 
 ! Read center and date
 read(iultmp) iorig,idate,itime,inbset
-write(*,"(a,i3)") "Info     : - Center: ",iorig
-write(*,"(a,i8,a,i6)") "Info     : - Date/time: ",idate," / ",itime
+write(*,"(a,i3)") "- Center: ",iorig
+write(*,"(a,i8,a,i6)") "- Date/time: ",idate," / ",itime
 
 ! Read gsa set 0: model geometry definition
-write(*,"(a)") "Info     : - Reading gsa set 0: model geometry definition"
+write(*,"(a)") "- Reading gsa set 0: model geometry definition"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -447,14 +447,14 @@ if ((idim1 /= 1).or.(idim2 /= 13).or.(ipar1 /= 50).or.(ipar2 /= 0).or.(itypdi1 /
 end if
 read(iultmp) elon1,elat1,elon2,elat2,elon0,elat0,ndgl,ndlon,ndgux,ndlux,nsmax_file,nmsmax,nflev_file,itestwd
 if (itestwd /= ichkwd) call abor1_ftn("bad gsa control word")
-write(*,"(a,i5,a,i3)") "Info     : - File geometry : nsmax =",nsmax_file," / nflev =",nflev_file
+write(*,"(a,i5,a,i3)") "- File geometry : nsmax =",nsmax_file," / nflev =",nflev_file
 
 ! Check sizes
 if (nsmax_file /= nsmax_file) call abor1_ftn("inconsistent number of total wavenumbers in covariance file")
 if (nflev /= nflev_file) call abor1_ftn("inconsistent number of levels in covariance file")
 
 ! Read gsa set 1: header
-write(*,"(a)") "Info     : - Reading gsa set 1: vorCov"
+write(*,"(a)") "- Reading gsa set 1: vorCov"
 read(iultmp) inbmat,iweight,itypmat,isetdist,ilendef
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -473,7 +473,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 2: header
-write(*,"(a)") "Info     : - Reading gsa set 2: divuCov"
+write(*,"(a)") "- Reading gsa set 2: divuCov"
 read(iultmp)
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -488,7 +488,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 3: header
-write(*,"(a)") "Info     : - Reading gsa set 3: tPsuCov"
+write(*,"(a)") "- Reading gsa set 3: tPsuCov"
 read(iultmp)
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp) (zpdat(jj),jj=1,idim1)
@@ -504,7 +504,7 @@ do jn=1,nsmax+1
 end do
 
 ! Read gsa set 4: header
-write(*,"(a)") "Info     : - Reading gsa set 4: quCov"
+write(*,"(a)") "- Reading gsa set 4: quCov"
 read(iultmp)
 read(iultmp) idim1,idim2,ipar1,ipar2,itypdi1,itypdi2
 read(iultmp)
@@ -595,7 +595,7 @@ write(iultmp) clcom
 write(iultmp) iorig,idate,itime,8
 
 ! Write gsa set 0: model geometry definition
-write(*,"(a)") "Info     : - Writing gsa set 0: model geometry definition"
+write(*,"(a)") "- Writing gsa set 0: model geometry definition"
 write(iultmp) 1,iweight,0,1,0
 write(iultmp) 1,13,50,0,0,0
 write(iultmp)
@@ -603,7 +603,7 @@ write(iultmp)
 write(iultmp) elon1,elat1,elon2,elat2,elon0,elat0,ndgl,ndlon,ndgux,ndlux,nsmax,nmsmax,nflev,ichkwd
 
 ! Write gsa set 1: header
-write(*,"(a)") "Info     : - Writing gsa set 1: vorCov"
+write(*,"(a)") "- Writing gsa set 1: vorCov"
 write(iultmp) nsmax+1,45,1,2,1
 write(iultmp) nflev,nflev,4,4,1,1
 write(iultmp)
@@ -616,7 +616,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 2: header
-write(*,"(a)") "Info     : - Writing gsa set 2: divuCov"
+write(*,"(a)") "- Writing gsa set 2: divuCov"
 write(iultmp) nsmax+1,45,1,2,1
 write(iultmp) nflev,nflev,12,12,1,1
 write(iultmp) (zpres(jj),jj=1,nflev)
@@ -629,7 +629,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 3: header
-write(*,"(a)") "Info     : - Writing gsa set 3: tPsuCov"
+write(*,"(a)") "- Writing gsa set 3: tPsuCov"
 write(iultmp) nsmax+1,45,1,2,1
 write(iultmp) nflev+1,nflev+1,14,14,1,1
 write(iultmp) (zpres(jj),jj=1,nflev+1)
@@ -642,7 +642,7 @@ do jn=1,nsmax+1
 end do
 
 ! Write gsa set 4: header
-write(*,"(a)") "Info     : - Writing gsa set 4: quCov"
+write(*,"(a)") "- Writing gsa set 4: quCov"
 write(iultmp) nsmax+1,45,1,2,1
 write(iultmp) nflev,nflev,17,17,1,1
 write(iultmp) (zpres(jj),jj=1,nflev)
