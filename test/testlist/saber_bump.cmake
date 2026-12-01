@@ -2239,6 +2239,84 @@ saber_add_test( TARGET saber_error_covariance_training_stddev_2_1-2
                 DEPENDS saber_quench_error_covariance_toolbox.x
                 TEST_DEPENDS saber_randomization_bump_nicas_L10L2_1-2 )
 
+# error_covariance_training_stddev_3
+saber_add_test( TARGET saber_error_covariance_training_stddev_3_1-1
+                MPI 1
+                OMP 1
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_3.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_1-1 )
+
+saber_add_test( TARGET saber_error_covariance_training_stddev_3_2-1
+                MPI 2
+                OMP 1
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_3.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_2-1 )
+
+saber_add_test( TARGET saber_error_covariance_training_stddev_3_1-2
+                MPI 1
+                OMP 2
+                LABELS   tier2
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_3.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_1-2 )
+
+# error_covariance_training_stddev_4
+saber_add_test( TARGET saber_error_covariance_training_stddev_4_1-1
+                MPI 1
+                OMP 1
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_4.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_1-1 )
+
+saber_add_test( TARGET saber_error_covariance_training_stddev_4_2-1
+                MPI 2
+                OMP 1
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_4.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_2-1 )
+
+saber_add_test( TARGET saber_error_covariance_training_stddev_4_1-2
+                MPI 1
+                OMP 2
+                LABELS   tier2
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_4.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_1-2 )
+
+# error_covariance_training_stddev_5
+saber_add_test( TARGET saber_error_covariance_training_stddev_5_1-1
+                MPI 1
+                OMP 1
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_5.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_1-1 )
+
+saber_add_test( TARGET saber_error_covariance_training_stddev_5_2-1
+                MPI 2
+                OMP 1
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_5.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_2-1 )
+
+saber_add_test( TARGET saber_error_covariance_training_stddev_5_1-2
+                MPI 1
+                OMP 2
+                LABELS   tier2
+                COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
+                ARGS testinput/error_covariance_training_stddev_5.yaml
+                DEPENDS saber_quench_error_covariance_toolbox.x
+                TEST_DEPENDS saber_randomization_bump_nicas_L10L2_1-2 )
+
 # process_perts_bump_nicas_1
 saber_add_test( TARGET saber_process_perts_bump_nicas_1_1-1
                 MPI 1

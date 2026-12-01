@@ -522,7 +522,7 @@ integer :: iv,il0,iter,ipass
 integer,allocatable :: ipass_min(:,:)
 real(kind_real) :: P9,P20,P21,diff,m2avg
 real(kind_real) :: m2avg_init(geom%nl0,nam%nv)
-real(kind_real),allocatable :: diff_abs_min(:,:),m2_min(:,:),m2sq(:,:),m2sqasy(:,:),rhflt(:,:),m2prod(:,:),m2_ini(:,:,:)
+real(kind_real),allocatable :: diff_abs_min(:,:),m2sq(:,:),m2sqasy(:,:),rhflt(:,:),m2prod(:,:),m2_ini(:,:,:)
 real(kind_real),allocatable :: m4(:,:),drhflt(:,:),m2(:,:,:)
 logical,allocatable :: dichotomy(:,:)
 type(nicas_blk_type),allocatable :: nicas_blk(:)
@@ -554,7 +554,6 @@ if ((nam%var_niter<=0).and.(nam%var_npass<=0)) then
 else
    ! Allocation
    allocate(diff_abs_min(geom%nl0,nam%nv))
-   allocate(m2_min(geom%nl0,nam%nv))
    allocate(m2sq(geom%nl0,nam%nv))
    allocate(m2sqasy(geom%nl0,nam%nv))
    allocate(rhflt(geom%nl0,nam%nv))
@@ -567,15 +566,6 @@ else
    P9 = -real(var%ne,kind_real)/real((var%ne-2)*(var%ne-3),kind_real)
    P20 = real((var%ne-1)*(var%ne**2-3*var%ne+3),kind_real)/real(var%ne*(var%ne-2)*(var%ne-3),kind_real)
    P21 = real(var%ne-1,kind_real)/real(var%ne+1,kind_real)
-
-   ! Global minimum value for thresholding
-   m2_min = zero
-   do iv=1,nam%nv
-      do il0=1,geom%nl0
-         if (mpl%msv%isanynot(var%m2(:,il0,iv))) m2_min(il0,iv) = zss_minval(var%m2(:,il0,iv),mask=geom%gmask_c0a(:,il0))
-      end do
-   end do
-   call mpl%f_comm%allreduce(m2_min,fckit_mpi_min())
 
    ! Global sum of squared variance
    m2sq = zero
@@ -660,7 +650,7 @@ else
          ! Reset minimum value
          do iv=1,nam%nv
             do il0=1,geom%nl0
-               if (mpl%msv%isanynot(var%m2(:,il0,iv))) m2(:,il0,iv) = max(m2(:,il0,iv),m2_min(il0,iv))
+               if (mpl%msv%isanynot(var%m2(:,il0,iv))) m2(:,il0,iv) = max(m2(:,il0,iv),zero)
             end do
          end do
 
@@ -681,7 +671,7 @@ else
                   diff_abs_min(il0,iv) = abs(diff)
                   var%m2flt(:,il0,iv) = m2(:,il0,iv)
                end if
-               if (iter<=nam%var_niter) then
+               if (iter<nam%var_niter) then
                   if (diff>zero) then
                      ! Increase filtering support radius
                      if (dichotomy(il0,iv)) then
@@ -758,13 +748,6 @@ else
             call nicas_blk(iv)%apply_filter(mpl,geom,m2(:,:,iv))
          end do
 
-         ! Reset minimum value
-         do iv=1,nam%nv
-            do il0=1,geom%nl0
-               if (mpl%msv%isanynot(var%m2(:,il0,iv))) m2(:,il0,iv) = max(m2(:,il0,iv),m2_min(il0,iv))
-            end do
-         end do
-
          ! Global product
          do iv=1,nam%nv
             do il0=1,geom%nl0
@@ -821,7 +804,6 @@ else
 
    ! Release memory
    deallocate(diff_abs_min)
-   deallocate(m2_min)
    deallocate(m2sq)
    deallocate(m2sqasy)
    deallocate(rhflt)
@@ -837,7 +819,7 @@ do iv=1,nam%nv
    write(mpl%info,'(a10,a,a)') '','Variable ',trim(nam%variables(iv))
    call mpl%flush
    do il0=1,geom%nl0
-      m2avg = global_average(mpl,var%m2(:,il0,iv),geom%gmask_c0a(:,il0))
+      m2avg = global_average(mpl,var%m2flt(:,il0,iv),geom%gmask_c0a(:,il0))
       write(mpl%test,'(a13,a,i3,a,e12.5,a,e12.5)') '','Level ',il0,' ~> ',m2avg_init(il0,iv),' / ',m2avg
       call mpl%flush
    end do

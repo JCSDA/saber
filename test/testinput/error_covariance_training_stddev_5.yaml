@@ -1,0 +1,67 @@
+# Computing and filtering variance using the generic implementation, with iterative ensemble loading,
+# should be similar to the BUMP-specific implementation of error_covariance_training_bump_stddev_1
+geometry:
+  function space: StructuredColumns
+  grid:
+    type: regular_lonlat
+    N: 10
+  groups:
+  - variables:
+    - air_horizontal_streamfunction
+    - air_horizontal_velocity_potential
+    levels: 2
+  halo: 1
+background:
+  date: 2010-01-01T12:00:00Z
+  state variables:
+  - air_horizontal_streamfunction
+  - air_horizontal_velocity_potential
+background error:
+  covariance model: SABER
+  iterative ensemble loading: true
+  ensemble:
+    members from template:
+      template:
+        date: 2010-01-01T12:00:00Z
+        filepath: testdata/randomization_bump_nicas_L10L2/_MPI_-_OMP__member_%mem%
+        state variables:
+        - air_horizontal_streamfunction
+        - air_horizontal_velocity_potential
+      pattern: '%mem%'
+      nmembers: 20
+      zero padding: 6
+  saber central block:
+    saber block name: ID
+  saber outer blocks:
+  - saber block name: StdDev
+    calibration:
+      filter:
+      - saber block name: BUMP_NICASFilter
+        read:
+          general:
+            testing: true
+          io:
+            data directory: testdata
+          drivers:
+            multivariate strategy: univariate
+            compute nicas: true
+          nicas:
+            filter mode: true
+            filter resolution: 5.0
+            explicit length-scales: true
+            horizontal length-scale:
+            - groups: [air_horizontal_streamfunction]
+              value: 5000.0e3
+            - groups: [air_horizontal_velocity_potential]
+              value: 4000.0e3
+          verbose: false
+      number of iterations: 4
+      gaussian approximation: true
+      output stddev model file:
+        filepath: testdata/error_covariance_training_stddev_5/_MPI_-_OMP__stddev
+      output variance model file:
+        filepath: testdata/error_covariance_training_stddev_5/_MPI_-_OMP__variance
+      output filtered variance model file:
+        filepath: testdata/error_covariance_training_stddev_5/_MPI_-_OMP__filtered_variance
+test:
+  reference filename: testref/error_covariance_training_stddev_5.ref

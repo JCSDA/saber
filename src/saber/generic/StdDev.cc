@@ -26,11 +26,14 @@
 #include "oops/util/FieldSetOperations.h"
 #include "oops/util/Timer.h"
 
-#include "saber/blocks/OuterBlockBase.h"
+#include "saber/blocks/OuterBlockChain.h"
+#include "saber/oops/ErrorCovarianceParameters.h"
 #include "saber/oops/Utilities.h"
 
 #define ERR(e, msg) {std::string s(nc_strerror(e)); \
   throw eckit::Exception(s + " : " + msg, Here());}
+
+using atlas::array::make_view;
 
 namespace saber {
 namespace generic {
@@ -50,30 +53,30 @@ StdDev::StdDev(const oops::GeometryData & outerGeometryData,
   : OuterBlockBase(params, xb.validTime(), outerGeometryData, outerVars),
     innerGeometryData_(outerGeometryData),
     innerVars_(outerVars),
-    params_(params),
-    readFromProfile_(false),
-    readFromAtlas_(false),
-    readFromModel_(false),
-    scaleFactor_(params_.scaleFactorParam.value()),
-    stdDevFset_(),
-    writeToAtlas_(false),
-    writeToModel_(false)
+    scaleFactor_(params.scaleFactor.value())
 {
   oops::Log::trace() << classname() << "::StdDev starting" << std::endl;
 
-  // Prepare read parameters
-  const auto & readParams = params_.readParams.value();
-  if (readParams != boost::none) {
-    // Get input method
-    const auto & profileFileConf = readParams->profileFileConf.value();
-    readFromProfile_ = (profileFileConf != boost::none);
-    const auto & atlasFileConf = readParams->atlasFileConf.value();
-    readFromAtlas_ = (atlasFileConf != boost::none);
-    const auto & modelFileConf = readParams->modelFileConf.value();
-    readFromModel_ = (modelFileConf != boost::none);
+  // Set parameters
+  if (params.calibration.value()) {
+    params_ = *params.calibration.value();
+  } else if (params.read.value()) {
+    params_ = *params.read.value();
+  }
 
+  // Prepare read parameters
+  if (params.read.value()) {
     // Check input method
-    const int check = readFromProfile_ + readFromAtlas_ + readFromModel_;
+    int check = 0;
+    if (params_.inputProfileFileConf.value()) {
+      ++check;
+    }
+    if (params_.inputAtlasFileConf.value()) {
+      ++check;
+    }
+    if (params_.inputModelFileConf.value()) {
+      ++check;
+    }
     if (check == 0) {
       throw eckit::UserError("at least one input method should be specified", Here());
     }
@@ -81,52 +84,24 @@ StdDev::StdDev(const oops::GeometryData & outerGeometryData,
       throw eckit::UserError("only one input method allowed", Here());
     }
 
-    // Save input configuration
-    if (readFromProfile_) {
-      readConf_ = *profileFileConf;
-    }
-    if (readFromAtlas_) {
-      readConf_ = *atlasFileConf;
-    }
-    if (readFromModel_) {
-      readConf_ = *modelFileConf;
-    }
-
     // Create standard-deviation fieldset
-    stdDevFset_.reset(new oops::FieldSet3D(xb.validTime(), innerGeometryData_.comm()));
+    stdDevFset_ = std::make_unique<oops::FieldSet3D>(xb.validTime(), innerGeometryData_.comm());
   }
 
-  // Prepare write parameters
-  const auto & calibrationParams = params_.calibrationParams.value();
-  if (calibrationParams != boost::none) {
-    // Get output method
-    const auto & atlasFileConf = calibrationParams->atlasFileConf.value();
-    writeToAtlas_ = (atlasFileConf != boost::none);
-    const auto & modelFileConf = calibrationParams->modelFileConf.value();
-    writeToModel_ = (modelFileConf != boost::none);
-
-    // Check output method
-    const int check = writeToAtlas_ + writeToModel_;
-    if (check == 0) {
-      throw eckit::UserError("at least one output method should be specified", Here());
-    }
-    if (check > 1) {
-      throw eckit::UserError("only one output method allowed", Here());
-    }
-
-    // Save output configuration
-    if (writeToAtlas_) {
-      writeConf_ = *atlasFileConf;
-    }
-    if (writeToModel_) {
-      writeConf_ = *modelFileConf;
+  // Prepare calibration parameters
+  if (params.calibrationParams.value()) {
+    if (params_.filterParams.value()) {
+      // Save xb and fg for the filter constructor
+      fset4dXb_ = std::make_unique<oops::FieldSet4D>(xb);
+      fset4dFg_ = std::make_unique<oops::FieldSet4D>(fg);
     }
   }
 
   // Save scaling
-  const eckit::LocalConfiguration & scaling = params_.scaling.value();
-  std::vector<eckit::LocalConfiguration> scales = scaling.getSubConfigurations();
-  const bool scaleReadStdDev = (readFromProfile_ || readFromAtlas_ || readFromModel_);
+  const eckit::LocalConfiguration & scalingConf = params.scalingConf.value();
+  std::vector<eckit::LocalConfiguration> scales = scalingConf.getSubConfigurations();
+  const bool scaleReadStdDev = (params_.inputProfileFileConf.value()
+    || params_.inputAtlasFileConf.value() || params_.inputModelFileConf.value());
   for (const eckit::LocalConfiguration & scale : scales) {
     const std::string var = scale.getString("variable");
     if (scaleReadStdDev) {
@@ -166,7 +141,7 @@ void StdDev::multiply(oops::FieldSet3D & fset) const {
     const std::string var = field.name();
     if (scaling_.find(var) != scaling_.end()) {
       const double fact = scaling_.at(var);
-      auto view = atlas::array::make_view<double, 2>(field);
+      auto view = make_view<double, 2>(field);
       for (int jnode = 0; jnode < field.shape(0); ++jnode) {
         for (int jlevel = 0; jlevel < field.shape(1); ++jlevel) {
           view(jnode, jlevel) *= fact;
@@ -193,7 +168,7 @@ void StdDev::multiplyAD(oops::FieldSet3D & fset) const {
     const std::string var = field.name();
     if (scaling_.find(var) != scaling_.end()) {
       const double fact = scaling_.at(var);
-      auto view = atlas::array::make_view<double, 2>(field);
+      auto view = make_view<double, 2>(field);
       for (int jnode = 0; jnode < field.shape(0); ++jnode) {
         for (int jlevel = 0; jlevel < field.shape(1); ++jlevel) {
           view(jnode, jlevel) *= fact;
@@ -207,12 +182,41 @@ void StdDev::multiplyAD(oops::FieldSet3D & fset) const {
 
 // -----------------------------------------------------------------------------
 
+void StdDev::variance(oops::FieldSet3D & variance) const {
+  oops::Log::trace() << classname() << "::variance starting" << std::endl;
+
+  // Variance gets multiplied elementwise by sigma^2. Apply the same selection
+  // logic as multiply: stored stdDevFset_ takes precedence over scalar scaling.
+  if (stdDevFset_) {
+    variance *= *stdDevFset_;
+    variance *= *stdDevFset_;
+  }
+
+  // Apply scaling factors.
+  for (auto & field : variance) {
+    const std::string var = field.name();
+    if (scaling_.find(var) != scaling_.end()) {
+      const double fact = scaling_.at(var) * scaling_.at(var);
+      auto view = make_view<double, 2>(field);
+      for (int jnode = 0; jnode < field.shape(0); ++jnode) {
+        for (int jlevel = 0; jlevel < field.shape(1); ++jlevel) {
+          view(jnode, jlevel) *= fact;
+        }
+      }
+    }
+  }
+
+  oops::Log::trace() << classname() << "::variance done" << std::endl;
+}
+
+// -----------------------------------------------------------------------------
+
 std::vector<std::pair<std::string, eckit::LocalConfiguration>> StdDev::getReadConfs() const {
   oops::Log::trace() << classname() << "::getReadConfs starting" << std::endl;
 
   std::vector<std::pair<std::string, eckit::LocalConfiguration>> inputs;
-  if (readFromModel_) {
-    inputs.push_back(std::make_pair("StdDev", readConf_));
+  if (params_.inputModelFileConf.value()) {
+    inputs.push_back(std::make_pair("StdDev", *params_.inputModelFileConf.value()));
   }
 
   oops::Log::trace() << classname() << "::getReadConfs done" << std::endl;
@@ -224,7 +228,8 @@ std::vector<std::pair<std::string, eckit::LocalConfiguration>> StdDev::getReadCo
 void StdDev::setReadFields(const std::vector<oops::FieldSet3D> & fsetVec) {
   oops::Log::trace() << classname() << "::setReadFields starting" << std::endl;
 
-  if (readFromModel_) {
+  if (params_.inputModelFileConf.value()) {
+    // Get standard-deviation from input file
     ASSERT(fsetVec.size() == 1);
     stdDevFset_->deepCopy(fsetVec[0]);
 
@@ -241,14 +246,15 @@ void StdDev::read() {
   oops::Log::trace() << classname() << "::read starting" << std::endl;
 
   // Read standard-deviation profile from file
-  if (readFromProfile_) {
+  const auto & profileConf = params_.inputProfileFileConf.value();
+  if (profileConf) {
     for (const auto & var : innerVars_) {
       // Create profile vector
       std::vector<double> stdDevProfile(var.getLevels());
 
       if (innerGeometryData_.comm().rank() == 0) {
         // NetCDF file path
-        const std::string ncFilePath = readConf_.getString("filepath");;
+        const std::string ncFilePath = profileConf->getString("filepath");
 
         // NetCDF IDs
         int ncid, retval, varid;
@@ -258,7 +264,8 @@ void StdDev::read() {
 
         // Variable name
         std::string varName = var.name();
-        varName = readConf_.getString("prefix", "") + varName + readConf_.getString("suffix", "");
+        varName = profileConf->getString("prefix", "") + varName
+          + profileConf->getString("suffix", "");
 
         // Get variable ID
         if ((retval = nc_inq_varid(ncid, varName.c_str(), &varid))) ERR(retval, varName);
@@ -276,7 +283,7 @@ void StdDev::read() {
       // Fill standard-deviation field
       auto field = innerGeometryData_.functionSpace().createField<double>(
         atlas::option::name(var.name()) | atlas::option::levels(var.getLevels()));
-      auto view = atlas::array::make_view<double, 2>(field);
+      auto view = make_view<double, 2>(field);
       for (int jnode = 0; jnode < field.shape(0); ++jnode) {
         for (int jlevel = 0; jlevel < field.shape(1); ++jlevel) {
           view(jnode, jlevel) = stdDevProfile[jlevel];
@@ -287,14 +294,14 @@ void StdDev::read() {
   }
 
   // Read ATLAS standard-deviation file
-  if (readFromAtlas_) {
-    // Read file
+  const auto & atlasConf = params_.inputAtlasFileConf.value();
+  if (atlasConf) {
     stdDevFset_->read(innerGeometryData_.functionSpace(),
                       innerVars_,
-                      readConf_);
+                      *atlasConf);
   }
 
-  if (readFromProfile_ || readFromAtlas_) {
+  if (profileConf || atlasConf) {
     // Apply scale factor (default = 1.0)
     *stdDevFset_ *= this->scaleFactor_;
 
@@ -315,42 +322,71 @@ void StdDev::read() {
 void StdDev::directCalibration(const oops::FieldSets & fsetEns) {
   oops::Log::trace() << classname() << "::directCalibration starting" << std::endl;
 
-  // Initialize
-  oops::FieldSet3D mean(validTime_, innerGeometryData_.comm());
-  oops::FieldSet3D var(validTime_, innerGeometryData_.comm());
+  // Initialization
+  mean_ = std::make_unique<oops::FieldSet3D>(validTime_, innerGeometryData_.comm());
+  var_ = std::make_unique<oops::FieldSet3D>(validTime_, innerGeometryData_.comm());
+  if (params_.filterParams.value() && (!params_.gaussianApprox.value())) {
+    m4_ = std::make_unique<oops::FieldSet3D>(validTime_, innerGeometryData_.comm());
+  }
   for (const auto & innerVar : innerVars_) {
-    mean.fieldSet().add(innerGeometryData_.functionSpace().createField<double>(
+    mean_->add(innerGeometryData_.functionSpace().createField<double>(
              atlas::option::name(innerVar.name()) |
              atlas::option::levels(innerVar.getLevels())));
-    var.fieldSet().add(innerGeometryData_.functionSpace().createField<double>(
+    var_->add(innerGeometryData_.functionSpace().createField<double>(
             atlas::option::name(innerVar.name()) |
             atlas::option::levels(innerVar.getLevels())));
+    if (m4_) {
+      m4_->add(innerGeometryData_.functionSpace().createField<double>(
+             atlas::option::name(innerVar.name()) |
+             atlas::option::levels(innerVar.getLevels())));
+    }
   }
-  mean.zero();
-  var.zero();
+
+  // Ensemble size
+  N_ = fsetEns.ens_size();
 
   // Compute mean
-  for (size_t jj = 0; jj < fsetEns.ens_size(); ++jj) {
-    mean += fsetEns[jj];
+  mean_->zero();
+  for (size_t jj = 0; jj < N_; ++jj) {
+    *mean_ += fsetEns[jj];
   }
-  mean *= 1.0/static_cast<double>(fsetEns.ens_size());
+  *mean_ *= 1.0/static_cast<double>(N_);
 
-  // Compute variance
-  for (size_t jj = 0; jj < fsetEns.ens_size(); ++jj) {
+  // Compute variance and fourth-order cetnered moment
+  var_->zero();
+  if (m4_) {
+    m4_->zero();
+  }
+  for (size_t jj = 0; jj < N_; ++jj) {
     // Compute perturbation
     oops::FieldSet3D fset_pert(fsetEns[jj]);
-    fset_pert -= mean;
+    fset_pert -= *mean_;
 
-    // Compute squared pertrubation
+    // Compute squared perturbation
     fset_pert *= fset_pert;
 
     // Update sum
-    var += fset_pert;
+    *var_ += fset_pert;
+
+    if (m4_) {
+      // Compute perturbation to the power of 4
+      fset_pert *= fset_pert;
+
+      // Update sum
+      *m4_ += fset_pert;
+    }
   }
-  var *= 1.0/static_cast<double>(fsetEns.ens_size()-1);
+  *var_ *= 1.0/static_cast<double>(N_-1);
+  if (m4_) {
+    *m4_ *= 1.0/static_cast<double>(N_);
+  }
+
+  // Filter variance
+  filterVariance();
 
   // Get standard deviation
-  stdDevFset_.reset(new oops::FieldSet3D(var));
+  stdDevFset_ = filtVar_ ? std::make_unique<oops::FieldSet3D>(*filtVar_)
+    : std::make_unique<oops::FieldSet3D>(*var_);
   stdDevFset_->sqrt();
 
   // Set name
@@ -365,23 +401,39 @@ void StdDev::iterativeCalibrationInit() {
   oops::Log::trace() << classname() << "::iterativeCalibrationInit starting" << std::endl;
 
   // Initialize iterative counter
-  iterativeN_ = 0;
+  N_ = 0;
 
-  // Create mean and variance fieldsets
-  iterativeMean_.reset(new oops::FieldSet3D(validTime_, innerGeometryData_.comm()));
-  iterativeVar_.reset(new oops::FieldSet3D(validTime_, innerGeometryData_.comm()));
+  // Initialization
+  mean_ = std::make_unique<oops::FieldSet3D>(validTime_, innerGeometryData_.comm());
+  var_ = std::make_unique<oops::FieldSet3D>(validTime_, innerGeometryData_.comm());
+  if (params_.filterParams.value() && (!params_.gaussianApprox.value())) {
+    m3_ = std::make_unique<oops::FieldSet3D>(validTime_, innerGeometryData_.comm());
+    m4_ = std::make_unique<oops::FieldSet3D>(validTime_, innerGeometryData_.comm());
+  }
   for (const auto & innerVar : innerVars_) {
-    iterativeMean_->fieldSet().add(innerGeometryData_.functionSpace().createField<double>(
-                       atlas::option::name(innerVar.name()) |
-                       atlas::option::levels(innerVar.getLevels())));
-    iterativeVar_->fieldSet().add(innerGeometryData_.functionSpace().createField<double>(
-                      atlas::option::name(innerVar.name()) |
-                      atlas::option::levels(innerVar.getLevels())));
+    mean_->add(innerGeometryData_.functionSpace().createField<double>(
+             atlas::option::name(innerVar.name()) |
+             atlas::option::levels(innerVar.getLevels())));
+    var_->add(innerGeometryData_.functionSpace().createField<double>(
+            atlas::option::name(innerVar.name()) |
+            atlas::option::levels(innerVar.getLevels())));
+    if (m3_ && m4_) {
+      m3_->add(innerGeometryData_.functionSpace().createField<double>(
+             atlas::option::name(innerVar.name()) |
+             atlas::option::levels(innerVar.getLevels())));
+      m4_->add(innerGeometryData_.functionSpace().createField<double>(
+             atlas::option::name(innerVar.name()) |
+             atlas::option::levels(innerVar.getLevels())));
+    }
   }
 
-  // Set mean and variance to zero
-  iterativeMean_->zero();
-  iterativeVar_->zero();
+  // Set mean, variance and fourth-order centered moment to zero
+  mean_->zero();
+  var_->zero();
+  if (m3_ && m4_) {
+    m3_->zero();
+    m4_->zero();
+  }
 
   oops::Log::trace() << classname() << "::iterativeCalibrationInit starting" << std::endl;
 }
@@ -393,24 +445,57 @@ void StdDev::iterativeCalibrationUpdate(const oops::FieldSet3D & fset) {
 
   // Increment ensemble index
   // ie = ie + 1
-  iterativeN_++;
+  N_++;
 
   // Remove mean
   // pert = state - mean
   oops::FieldSet3D fset_pert(fset);
-  fset_pert -= *iterativeMean_;
+  fset_pert -= *mean_;
 
-  // Update variance
-  // var = var + (ie-1)/ie * pert^2
-  oops::FieldSet3D fset_pert_squared(fset_pert);
-  fset_pert_squared *= fset_pert;
-  fset_pert_squared *= static_cast<double>(iterativeN_-1)/static_cast<double>(iterativeN_);
-  *iterativeVar_ += fset_pert_squared;
+  // Current counter as double
+  const double zN = static_cast<double>(N_);
+
+  if (N_ > 1) {
+    // Powers of the perturbation
+    oops::FieldSet3D fset_pert_2(fset_pert);
+    std::unique_ptr<oops::FieldSet3D> fset_pert_3;
+    std::unique_ptr<oops::FieldSet3D> fset_pert_4;
+    fset_pert_2 *= fset_pert;
+    if (m3_ && m4_) {
+      fset_pert_3 = std::make_unique<oops::FieldSet3D>(fset_pert);
+      *fset_pert_3 *= fset_pert_2;
+      fset_pert_4 = std::make_unique<oops::FieldSet3D>(fset_pert_2);
+      *fset_pert_4 *= fset_pert_2;
+    }
+
+    // Update moments
+    if (m3_ && m4_) {
+      // Update m4
+      // m4 = m4 - 4/ie*m3*pert + 6/ie^2*var*pert^2 + (ie-1)*(ie^2-3*ie+3)/ie^3*pert^4
+      oops::FieldSet3D tmp1(fset_pert);
+      tmp1 *= *m3_;
+      m4_->axpy(-4.0/zN, tmp1);
+      oops::FieldSet3D tmp2(fset_pert_2);
+      tmp2 *= *var_;
+      m4_->axpy(6.0/(zN*zN), tmp2);
+      m4_->axpy((zN-1.0)*(zN*zN - 3.0*zN + 3.0)/(zN*zN*zN), *fset_pert_4);
+
+      // Update m3
+      // m3 = m3 - 3/ie*var*pert + (ie-1)*(ie-2)/ie^2*pert^3
+      oops::FieldSet3D tmp3(fset_pert);
+      tmp3 *= *var_;
+      m3_->axpy(-3.0/zN, tmp3);
+      m3_->axpy((zN-1.0)*(zN-2.0)/(zN*zN), *fset_pert_3);
+    }
+
+    // Update variance
+    // var = var + (ie-1)/ie*pert^2
+    var_->axpy((zN-1.0)/zN, fset_pert_2);
+  }
 
   // Update mean
-  // mean = mean + 1 / ie * pert
-  fset_pert *= 1.0/static_cast<double>(iterativeN_);
-  *iterativeMean_ += fset_pert;
+  // mean = mean + 1/ie*pert
+  mean_->axpy(1.0/zN, fset_pert);
 
   oops::Log::trace() << classname() << "::iterativeCalibrationUpdate done" << std::endl;
 }
@@ -420,21 +505,29 @@ void StdDev::iterativeCalibrationUpdate(const oops::FieldSet3D & fset) {
 void StdDev::iterativeCalibrationFinal() {
   oops::Log::trace() << classname() << "::iterativeCalibrationFinal starting" << std::endl;
 
-  // Normalize variance
-  // var = 1 / (N-1) * var
-  *iterativeVar_ *= 1.0/static_cast<double>(iterativeN_-1);
+  // Ensemble size as double
+  const double zN = static_cast<double>(N_);
 
-  // Get standard-deviation
-  stdDevFset_.reset(new oops::FieldSet3D(*iterativeVar_));
+  // Normalize variance
+  // var = 1/(N-1)*var
+  *var_ *= 1.0/(zN-1.0);
+
+  if (m4_) {
+    // Normalize m4
+    // m4 = 1/N*m4
+    *m4_ *= 1.0/zN;
+  }
+
+  // Filter variance
+  filterVariance();
+
+  // Get standard deviation
+  stdDevFset_ = filtVar_ ? std::make_unique<oops::FieldSet3D>(*filtVar_)
+    : std::make_unique<oops::FieldSet3D>(*var_);
   stdDevFset_->sqrt();
 
   // Set name
   stdDevFset_->name() = "StdDev";
-
-  // Cleaning
-  iterativeN_ = 0;
-  iterativeMean_.reset();
-  iterativeVar_.reset();
 
   oops::Log::trace() << classname() << "::iterativeCalibrationFinal done" << std::endl;
 }
@@ -444,15 +537,44 @@ void StdDev::iterativeCalibrationFinal() {
 void StdDev::write() const {
   oops::Log::trace() << classname() << "::write starting" << std::endl;
 
-  // Write ATLAS standard-deviation file
-  if (writeToAtlas_) {
+  // Write standard-deviation in ATLAS file
+  const auto & stdDevConf = params_.outputStdDevAtlasFileConf.value();
+  if (stdDevConf) {
     // Print FieldSet norm
-    oops::Log::test() << "Norm of output parameter StdDev: "
+    oops::Log::test() << "Norm of output parameter standard-deviation: "
                       << stdDevFset_->norm(innerVars_)
                       << std::endl;
 
     // Write file
-    stdDevFset_->write(writeConf_);
+    stdDevFset_->write(*stdDevConf);
+  }
+
+  // Write variance in ATLAS file
+  const auto & varConf = params_.outputVarAtlasFileConf.value();
+  if (varConf) {
+    // Print FieldSet norm
+    oops::Log::test() << "Norm of output parameter variance: "
+                      << var_->norm(innerVars_)
+                      << std::endl;
+
+    // Write file
+    var_->write(*varConf);
+  }
+
+  // Write filtered variance in ATLAS file
+  const auto & filtVarConf = params_.outputFiltVarAtlasFileConf.value();
+  if (filtVarConf) {
+    if (params_.filterParams.value()) {
+      // Print FieldSet norm
+      oops::Log::test() << "Norm of output parameter filtered variance: "
+                        << filtVar_->norm(innerVars_)
+                        << std::endl;
+
+      // Write file
+      filtVar_->write(*filtVarConf);
+    } else {
+      throw eckit::Exception("cannot write filtered variance if filter not specified", Here());
+    }
   }
 
   oops::Log::trace() << classname() << "::write done" << std::endl;
@@ -464,9 +586,23 @@ std::vector<std::pair<eckit::LocalConfiguration, oops::FieldSet3D>> StdDev::fiel
   oops::Log::trace() << classname() << "::fieldsToWrite starting" << std::endl;
 
   std::vector<std::pair<eckit::LocalConfiguration, oops::FieldSet3D>> outputs;
-  if (writeToModel_) {
-    // Add pair
-    outputs.push_back(std::make_pair(writeConf_, *stdDevFset_));
+
+  // Write standard-deviation in model file
+  const auto & stdDevConf = params_.outputStdDevModelFileConf.value();
+  if (stdDevConf) {
+    outputs.push_back(std::make_pair(*stdDevConf, *stdDevFset_));
+  }
+
+  // Write variance in model file
+  const auto & varConf = params_.outputVarModelFileConf.value();
+  if (varConf) {
+    outputs.push_back(std::make_pair(*varConf, *var_));
+  }
+
+  // Write filtered variance in model file
+  const auto & filtVarConf = params_.outputFiltVarModelFileConf.value();
+  if (filtVarConf) {
+    outputs.push_back(std::make_pair(*filtVarConf, *filtVar_));
   }
 
   oops::Log::trace() << classname() << "::fieldsToWrite done" << std::endl;
@@ -475,43 +611,9 @@ std::vector<std::pair<eckit::LocalConfiguration, oops::FieldSet3D>> StdDev::fiel
 
 // -----------------------------------------------------------------------------
 
-void StdDev::print(std::ostream & os) const {
-  os << classname();
-}
-
-// -----------------------------------------------------------------------------
-
-void StdDev::variance(oops::FieldSet3D & variance) const {
-  oops::Log::trace() << classname() << "::variance starting" << std::endl;
-
-  // Variance gets multiplied elementwise by sigma^2. Apply the same selection
-  // logic as multiply: stored stdDevFset_ takes precedence over scalar scaling.
-  if (stdDevFset_) {
-    variance *= *stdDevFset_;
-    variance *= *stdDevFset_;
-  }
-
-  // Apply scaling factors
-  for (auto & field : variance) {
-    const std::string var = field.name();
-    if (scaling_.find(var) != scaling_.end()) {
-      const double fact = scaling_.at(var) * scaling_.at(var);
-      auto view = atlas::array::make_view<double, 2>(field);
-      for (int jnode = 0; jnode < field.shape(0); ++jnode) {
-        for (int jlevel = 0; jlevel < field.shape(1); ++jlevel) {
-          view(jnode, jlevel) *= fact;
-        }
-      }
-    }
-  }
-
-  oops::Log::trace() << classname() << "::variance done" << std::endl;
-}
-
-// -----------------------------------------------------------------------------
-
 void StdDev::inverseMultiply(oops::FieldSet3D & fset) const {
   oops::Log::trace() << classname() << "::inverseMultiply starting" << std::endl;
+
   if (stdDevFset_) {
     // Apply 3D standard-deviation
     fset /= *stdDevFset_;
@@ -522,7 +624,7 @@ void StdDev::inverseMultiply(oops::FieldSet3D & fset) const {
     const std::string var = field.name();
     if (scaling_.find(var) != scaling_.end()) {
       const double fact = 1.0 / scaling_.at(var);
-      auto view = atlas::array::make_view<double, 2>(field);
+      auto view = make_view<double, 2>(field);
       for (int jnode = 0; jnode < field.shape(0); ++jnode) {
         for (int jlevel = 0; jlevel < field.shape(1); ++jlevel) {
           view(jnode, jlevel) *= fact;
@@ -532,6 +634,239 @@ void StdDev::inverseMultiply(oops::FieldSet3D & fset) const {
   }
 
   oops::Log::trace() << classname() << "::inverseMultiply done" << std::endl;
+}
+
+// -----------------------------------------------------------------------------
+
+void StdDev::filterVariance() {
+  oops::Log::trace() << classname() << "::filter starting" << std::endl;
+
+  // Check if filter is required
+  const auto & filterConf = params_.filterParams.value();
+  if (filterConf) {
+    // Create FieldSet4D for filtered variance
+    filtVar_ = std::make_unique<oops::FieldSet3D>(*var_);
+
+    // Create configuration without tests for filter
+    const ErrorCovarianceParametersBase defaultParamsBase;
+
+    // Count number of variables/levels
+    size_t nvz = 0;
+    for (const auto & var : outerVars()) {
+      nvz += var.getLevels();
+    }
+
+    // Function space
+    const auto & fs = outerGeometryData().functionSpace();
+
+    // Owned points
+    const auto ownedView = make_view<int, 2>(outerGeometryData().fieldSet()["owned"]);
+
+    // Compute initial variance product
+    std::vector<double> initProd(nvz, 0.0);
+    size_t jvz = 0;
+    for (const auto & var : outerVars()) {
+      const auto varView = make_view<double, 2>((*var_)[var.name()]);
+      for (size_t jz = 0; jz < var.getLevels(); ++jz) {
+        for (size_t jnode = 0; jnode < fs.size(); ++jnode) {
+          if (ownedView(jnode, 0) == 1) {
+            initProd[jvz] += varView(jnode, jz)*varView(jnode, jz);
+          }
+        }
+        ++jvz;
+      }
+    }
+
+    // Reduce product
+    outerGeometryData().comm().allReduceInPlace(initProd.begin(), initProd.end(),
+      eckit::mpi::sum());
+
+    // Ensemble size as double
+    const double zN = static_cast<double>(N_);
+
+    // Compute target product
+    std::vector<double> targetProd(nvz);
+    if (params_.gaussianApprox.value()) {
+      // Gaussian approximation
+      // targetProd = (N-1)/(N+1)*initProd
+      const double P21 = (zN-1.0)/(zN+1.0);
+      for (size_t jvz = 0; jvz < nvz; ++jvz) {
+        targetProd[jvz] = P21*initProd[jvz];
+      }
+    } else {
+      // Using fourth-order centered moment
+      ASSERT(N_ > 3);
+      ASSERT(m4_);
+
+      // Compute fourth-order centered moment sum
+      std::vector<double> m4Sum(nvz, 0.0);
+      jvz = 0;
+      for (const auto & var : outerVars()) {
+        const auto m4View = make_view<double, 2>((*m4_)[var.name()]);
+        for (size_t jz = 0; jz < var.getLevels(); ++jz) {
+          for (size_t jnode = 0; jnode < fs.size(); ++jnode) {
+            if (ownedView(jnode, 0) == 1) {
+              m4Sum[jvz] += m4View(jnode, jz);
+            }
+          }
+          ++jvz;
+        }
+      }
+
+      // Reduce product
+      outerGeometryData().comm().allReduceInPlace(m4Sum.begin(), m4Sum.end(), eckit::mpi::sum());
+
+      // General case
+      // targetProd = (N-1)*(N^2-3N+3)/(N(N-2)(N-3))*initProd - N/((N-2)(N-3))*m4Sum
+      const double P20 = (zN-1.0)*(zN*zN-3.0*zN+3.0)/(zN*(zN-2.0)*(zN-3.0));
+      const double P9 = -zN/((zN-2.0)*(zN-3.0));
+      for (size_t jvz = 0; jvz < nvz; ++jvz) {
+        targetProd[jvz] = P20*initProd[jvz] + P9*m4Sum[jvz];
+      }
+    }
+
+    // Compute absolute difference between target and initial product
+    std::vector<double> diffAbsMin(nvz);
+    for (size_t jvz = 0; jvz < nvz; ++jvz) {
+      diffAbsMin[jvz] = std::abs(initProd[jvz]-targetProd[jvz]);
+    }
+
+    // Number of iterations
+    const size_t nbIter = params_.nbIter.value();
+
+    // Initialize optimization vectors
+    std::vector<double> f(nvz, 1.0);
+    std::vector<double> df(nvz, 1.0);
+    std::vector<bool> dichotomy(nvz, false);
+
+    // Print setup
+    oops::Log::info() << "Info     : Variance filtering with " << nbIter << " iteration(s)";
+    if (params_.gaussianApprox.value()) {
+      oops::Log::info() << " with the Gaussian approximation:" << std::endl;
+    } else {
+      oops::Log::info() << " with the general formulation:" << std::endl;
+    }
+
+    // Iterative filtering
+    for (size_t iter = 0; iter < nbIter; ++iter) {
+      oops::Log::info() << "Info     : - Iteration " << (iter+1) << ":" << std::endl;
+
+      // Factor configuration
+      eckit::LocalConfiguration factorConf;
+      jvz = 0;
+      for (const auto & var : outerVars()) {
+        std::vector<double> profile(var.getLevels());
+        for (size_t jz = 0; jz < var.getLevels(); ++jz) {
+          profile[jz] = f[jvz];
+          ++jvz;
+        }
+        factorConf.set(var.name(), profile);
+      }
+
+      // Update covariance configuration
+      eckit::LocalConfiguration covarConf = defaultParamsBase.toConfiguration();
+      covarConf.set("variance filtering factor", factorConf);
+
+      // Initialize filter outer block chain
+      const OuterBlockChain filter(outerGeometryData(),
+                                   outerVars(),
+                                   *fset4dXb_,
+                                   *fset4dFg_,
+                                   covarConf,
+                                   *filterConf);
+
+      // Filter variance
+      oops::FieldSet4D fset4dVar(*var_);
+      filter.applyOuterBlocks(fset4dVar);
+
+      // Compute filtered product
+      std::vector<double> filtProd(nvz, 0.0);
+      jvz = 0;
+      for (const auto & var : outerVars()) {
+        const auto varView = make_view<double, 2>((*var_)[var.name()]);
+        auto filtVarView = make_view<double, 2>(fset4dVar[0][var.name()]);
+        for (size_t jz = 0; jz < var.getLevels(); ++jz) {
+          for (size_t jnode = 0; jnode < fs.size(); ++jnode) {
+            filtVarView(jnode, jz) = std::max(filtVarView(jnode, jz), 0.0);
+            if (ownedView(jnode, 0) == 1) {
+              filtProd[jvz] += filtVarView(jnode, jz)*varView(jnode, jz);
+            }
+          }
+          ++jvz;
+        }
+      }
+
+      // Reduce product
+      outerGeometryData().comm().allReduceInPlace(filtProd.begin(), filtProd.end(),
+        eckit::mpi::sum());
+
+      // Update optimization vectors
+      jvz = 0;
+      for (const auto & var : outerVars()) {
+        for (size_t jz = 0; jz < var.getLevels(); ++jz) {
+          const double diff = filtProd[jvz]-targetProd[jvz];
+          if ((std::abs(diff) < diffAbsMin[jvz]) || (nbIter == 1)) {
+            // Copy better result
+            diffAbsMin[jvz] = std::abs(diff);
+            const auto varView = make_view<double, 2>(fset4dVar[0][var.name()]);
+            auto filtVarView = make_view<double, 2>((*filtVar_)[var.name()]);
+            for (size_t jnode = 0; jnode < fs.size(); ++jnode) {
+              filtVarView(jnode, jz) = varView(jnode, jz);
+            }
+          }
+          if (iter < nbIter-1) {
+            if (diff > 0.0) {
+              // Increase filtering
+              if (dichotomy[jvz]) {
+                // Dichotomy activated
+                df[jvz] *= 0.5;
+                f[jvz] += df[jvz];
+              } else {
+                // Dichotomy not activated yet
+                f[jvz] += df[jvz];
+                df[jvz] *= 2.0;
+              }
+            } else {
+              if (!dichotomy[jvz]) {
+                // Change dichotomy status
+                dichotomy[jvz] = true;
+                df[jvz] *= 0.5;
+              }
+
+              // Decrease filtering
+              df[jvz] *= 0.5;
+              f[jvz] -= df[jvz];
+            }
+          }
+          ++jvz;
+        }
+      }
+    }
+
+    // Print results
+    oops::Log::test() << "Final filtering factor:" << std::endl;
+    jvz = 0;
+    const std::ios_base::fmtflags testFlags = oops::Log::test().flags();
+    const std::streamsize testPrecision = oops::Log::test().precision();
+    for (const auto & var : outerVars()) {
+      oops::Log::test() << "- " << var.name() << ": " << std::fixed << std::setprecision(1);
+      for (size_t jz = 0; jz < var.getLevels(); ++jz) {
+        oops::Log::test() << f[jvz] << " ";
+        ++jvz;
+      }
+      oops::Log::test() << std::endl;
+    }
+    oops::Log::test().flags(testFlags);
+    oops::Log::test().precision(testPrecision);
+  }
+
+  oops::Log::trace() << classname() << "::filter done" << std::endl;
+}
+
+// -----------------------------------------------------------------------------
+
+void StdDev::print(std::ostream & os) const {
+  os << classname();
 }
 
 // -----------------------------------------------------------------------------

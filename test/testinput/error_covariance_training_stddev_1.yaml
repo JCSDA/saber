@@ -32,7 +32,7 @@ background error:
   saber outer blocks:
   - saber block name: StdDev
     calibration:
-      write to atlas file:
+      output stddev atlas file:
         filepath: testdata/error_covariance_training_stddev_1/_MPI_-_OMP__stddev
 test:
   reference filename: testref/error_covariance_training_stddev_1.ref

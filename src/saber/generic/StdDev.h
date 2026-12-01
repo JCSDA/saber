@@ -15,6 +15,7 @@
 
 #include "atlas/field.h"
 
+#include "oops/base/FieldSet4D.h"
 #include "oops/base/GeometryData.h"
 #include "oops/base/Variables.h"
 #include "oops/util/parameters/Parameters.h"
@@ -27,31 +28,53 @@ namespace generic {
 
 // -----------------------------------------------------------------------------
 
-class StdDevReadParameters : public oops::Parameters {
-  OOPS_CONCRETE_PARAMETERS(StdDevReadParameters, Parameters)
+class StdDevParametersBase : public oops::Parameters {
+  OOPS_CONCRETE_PARAMETERS(StdDevParametersBase, Parameters)
 
  public:
   // Standard-deviation profile configuration
-  oops::OptionalParameter<eckit::LocalConfiguration> profileFileConf{"profile file", this};
+  oops::OptionalParameter<eckit::LocalConfiguration> inputProfileFileConf{"profile file",
+    this};
 
   // ATLAS standard-deviation file
-  oops::OptionalParameter<eckit::LocalConfiguration> atlasFileConf{"atlas file", this};
+  oops::OptionalParameter<eckit::LocalConfiguration> inputAtlasFileConf{"atlas file", this};
 
   // Model standard-deviation file
-  oops::OptionalParameter<eckit::LocalConfiguration> modelFileConf{"model file", this};
-};
+  oops::OptionalParameter<eckit::LocalConfiguration> inputModelFileConf{"model file", this};
 
-// -----------------------------------------------------------------------------
+  // Variance filtering outer block chain configuration
+  oops::OptionalParameter<std::vector<OuterBlockParametersWrapper>> filterParams{
+    "filter", this};
 
-class StdDevWriteParameters : public oops::Parameters {
-  OOPS_CONCRETE_PARAMETERS(StdDevWriteParameters, Parameters)
+  // Number of filtering iterations
+  oops::Parameter<size_t> nbIter{"number of iterations", 1, this};
 
- public:
+  // Gaussian approximation to compute the asymptotic variance product
+  oops::Parameter<bool> gaussianApprox{"gaussian approximation", false, this};
+
   // ATLAS standard-deviation file
-  oops::OptionalParameter<eckit::LocalConfiguration> atlasFileConf{"write to atlas file", this};
+  oops::OptionalParameter<eckit::LocalConfiguration> outputStdDevAtlasFileConf{
+    "output stddev atlas file", this};
+
+  // ATLAS variance file
+  oops::OptionalParameter<eckit::LocalConfiguration> outputVarAtlasFileConf{
+    "output variance atlas file", this};
+
+  // ATLAS filtered variance file
+  oops::OptionalParameter<eckit::LocalConfiguration> outputFiltVarAtlasFileConf{
+    "output filtered variance atlas file", this};
 
   // Model standard-deviation file
-  oops::OptionalParameter<eckit::LocalConfiguration> modelFileConf{"write to model file", this};
+  oops::OptionalParameter<eckit::LocalConfiguration> outputStdDevModelFileConf{
+    "output stddev model file", this};
+
+  // Model variance file
+  oops::OptionalParameter<eckit::LocalConfiguration> outputVarModelFileConf{
+    "output variance model file", this};
+
+  // Model filtered variance file
+  oops::OptionalParameter<eckit::LocalConfiguration> outputFiltVarModelFileConf{
+    "output filtered variance model file", this};
 };
 
 // -----------------------------------------------------------------------------
@@ -61,20 +84,21 @@ class StdDevParameters : public BlockParametersBase {
 
  public:
   // Read parameters
-  oops::OptionalParameter<StdDevReadParameters> readParams{"read", this};
+  oops::OptionalParameter<StdDevParametersBase> read{"read", this};
 
   // Calibration of block parameters
-  oops::OptionalParameter<StdDevWriteParameters> calibrationParams{"calibration", this};
+  oops::OptionalParameter<StdDevParametersBase> calibration{"calibration", this};
 
   // Scaling parameter
-  oops::Parameter<double> scaleFactorParam{"scale factor",
-                                           "multiplicative factor applied to StdDev block",
-                                           1.0, this, {oops::exclusiveMinConstraint(0.)}};
+  oops::Parameter<double> scaleFactor{"scale factor",
+                                      "multiplicative factor applied to StdDev block",
+                                      1.0, this, {oops::exclusiveMinConstraint(0.)}};
+
+  // Scaling configuration
+  oops::Parameter<eckit::LocalConfiguration> scalingConf{"standard deviations",
+                                                         eckit::LocalConfiguration(), this};
 
   oops::Variables mandatoryActiveVars() const override {return oops::Variables();}
-
-  oops::Parameter<eckit::LocalConfiguration> scaling{"standard deviations",
-                                                     eckit::LocalConfiguration(), this};
 };
 
 // -----------------------------------------------------------------------------
@@ -121,28 +145,37 @@ class StdDev : public OuterBlockBase {
   void write() const override;
 
  private:
-  void print(std::ostream &) const override;
   void inverseMultiply(oops::FieldSet3D &) const;
+  void filterVariance();
+  void print(std::ostream &) const override;
   const oops::GeometryData & innerGeometryData_;
   oops::Variables innerVars_;
-  Parameters_ params_;
-  bool readFromProfile_;
-  bool readFromAtlas_;
-  bool readFromModel_;
+  StdDevParametersBase params_;
   double scaleFactor_;
-  eckit::LocalConfiguration readConf_;
-  std::unique_ptr<oops::FieldSet3D> stdDevFset_;
-  bool writeToAtlas_;
-  bool writeToModel_;
-  eckit::LocalConfiguration writeConf_;
   std::map<std::string, double> scaling_;
 
-  // Interative mean
-  std::unique_ptr<oops::FieldSet3D> iterativeMean_;
-  // Interative variance
-  std::unique_ptr<oops::FieldSet3D> iterativeVar_;
-  // Interative counter
-  size_t iterativeN_;
+  // Background and first guess for the filter constructor
+  std::unique_ptr<oops::FieldSet4D> fset4dXb_;
+  std::unique_ptr<oops::FieldSet4D> fset4dFg_;
+
+  // Ensemble size
+  size_t N_;
+
+  // Mean
+  std::unique_ptr<oops::FieldSet3D> mean_;
+
+  // Variance
+  std::unique_ptr<oops::FieldSet3D> var_;
+
+  // Filtered variance
+  std::unique_ptr<oops::FieldSet3D> filtVar_;
+
+  // Standard-deviation
+  std::unique_ptr<oops::FieldSet3D> stdDevFset_;
+
+  // Third and fourth-order centered moments
+  std::unique_ptr<oops::FieldSet3D> m3_;
+  std::unique_ptr<oops::FieldSet3D> m4_;
 };
 
 // -----------------------------------------------------------------------------
