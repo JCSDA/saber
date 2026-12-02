@@ -1114,8 +1114,8 @@ double Fields::norm() const {
 
 // -----------------------------------------------------------------------------
 
-void Fields::allReduceInPlace(const eckit::mpi::Comm & comm) {
-  oops::mpi::allReduceInPlace(comm, fset_);
+void Fields::allReduceInPlace(const eckit::mpi::Comm & commEns) {
+  oops::mpi::allReduceInPlace(commEns, fset_);
   // The typed op subsumes the synchronizeFields() its call sites used to make
   // explicitly, which for quench is where duplicate points get reset.
   synchronizeFields();

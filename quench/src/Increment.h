@@ -115,8 +115,8 @@ class Increment : public util::Printable,
   const oops::Variables & variables() const
     {return fields_->variables();}
 
-  void allReduceInPlace(const eckit::mpi::Comm & comm)
-    {fields_->allReduceInPlace(comm);}
+  void allReduceInPlace(const eckit::mpi::Comm & commEns)
+    {fields_->allReduceInPlace(commEns);}
 
   // Serialization
   size_t serialSize() const
