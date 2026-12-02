@@ -1,4 +1,4 @@
-# Dirac test for an ensemble B with a multiscale bifourier localization matrix, with ensemble read at resolution and localization at lower resolution (external interpolator)
+# Dirac test for an ensemble B with a multiscale bifourier localization matrix, with ensemble read at lower resolution and localization at lower resolution (external interpolator)
 geometry:
   function space: StructuredColumns
   grid:

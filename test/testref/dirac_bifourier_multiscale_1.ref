@@ -48,7 +48,7 @@ Inner inverse test for block BifourierSpectralToGrid passed: U Uinv (U x) == (U 
 Outer inverse test for block BifourierSpectralToGrid passed: Uinv U (Uinv x) == (Uinv x)
 Covariance norms: 
 - allVars: 
-  + correlation square-root: 7.1742357350224339e-01
+  + correlation square-root: 3.8933177640996055e+00
   + standard-deviation:      3.3166247903553998e+00
 Adjoint test for block BifourierCovariance passed
 Adjoint test for the multivariate central block passed
@@ -59,7 +59,7 @@ Inner inverse test for block BifourierSpectralToGrid passed: U Uinv (U x) == (U 
 Outer inverse test for block BifourierSpectralToGrid passed: Uinv U (Uinv x) == (Uinv x)
 Covariance norms: 
 - allVars: 
-  + correlation square-root: 2.8651694494963192e-01
+  + correlation square-root: 3.7430438714314991e+00
   + standard-deviation:      3.3166247903553998e+00
 Adjoint test for block BifourierCovariance passed
 Adjoint test for the multivariate central block passed
@@ -72,27 +72,27 @@ Covariance(SABER) * Increment:
   Geometry: structured [3848]
   Fields:
   - geographical_x_wind (10 levels):
-    + min    = -1.9255061903391594e-03
-    + max    = 4.4145441988940718e-05
-    + mean   = -5.8979568250847589e-06
-    + stddev = 4.3351671036121477e-05
+    + min    = -1.7197995480303858e-03
+    + max    = 4.9137466213324545e-05
+    + mean   = -4.7293333590130572e-06
+    + stddev = 4.2000225826782985e-05
   - geographical_y_wind (10 levels):
-    + min    = -2.2310655733741285e-03
-    + max    = 1.3109191607258629e-04
-    + mean   = -8.5118319070512074e-07
-    + stddev = 2.3798468310767517e-05
+    + min    = -2.0396534274392990e-03
+    + max    = 1.7458928844831073e-04
+    + mean   = -2.2081101001920540e-06
+    + stddev = 2.2506459609241576e-05
   - air_temperature (10 levels):
-    + min    = -6.0077692822352541e-04
-    + max    = 5.4865221839354036e-02
-    + mean   = 9.0052792652732877e-05
-    + stddev = 8.3787262222365707e-04
+    + min    = -1.8170915023251545e-04
+    + max    = 5.5202166816758672e-02
+    + mean   = 8.6616541128296874e-05
+    + stddev = 8.4670965347558957e-04
   - log_of_air_pressure_at_surface (1 levels):
-    + min    = -4.7630804030684175e-07
-    + max    = 2.1524956239562206e-06
-    + mean   = 1.7572011779328029e-08
-    + stddev = 2.8330150679752981e-07
+    + min    = -5.6542348263216829e-07
+    + max    = 2.0534137686681456e-06
+    + mean   = 6.7111863019270653e-08
+    + stddev = 2.8276026100814652e-07
   - water_vapor_mixing_ratio_wrt_moist_air (10 levels):
-    + min    = -1.1239858605796161e-06
-    + max    = 3.0304718620134304e-06
-    + mean   = -2.1138098887018202e-09
-    + stddev = 5.0823207007568452e-08
+    + min    = -1.0353041446441665e-06
+    + max    = 3.7085196940210554e-06
+    + mean   = -1.2261676896863765e-09
+    + stddev = 5.3457845766841183e-08

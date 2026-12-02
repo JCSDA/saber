@@ -53,22 +53,22 @@ Covariance(SABER) * Increment:
   Geometry: structured [3264]
   Fields:
   - air_upward_absolute_vorticity (10 levels):
-    + min    = -4.2489211835340520e-11
+    + min    = -3.9113180247572089e-11
     + max    = 5.5329603214293032e-10
-    + mean   = 1.6671954639368910e-14
-    + stddev = 7.0912612912029602e-12
+    + mean   = 1.4046234363042216e-14
+    + stddev = 7.0457135296286667e-12
   - air_horizontal_divergence (10 levels):
-    + min    = -3.0255253277307028e-11
+    + min    = -2.8151900261057774e-11
     + max    = 3.2305862921761310e-10
-    + mean   = 1.0101766650561202e-14
-    + stddev = 4.0384177092987872e-12
+    + mean   = 8.9253294067518584e-15
+    + stddev = 4.0146158130687837e-12
   - air_temperature_and_log_of_air_pressure_at_surface (11 levels):
-    + min    = -8.5375673983992540e-06
-    + max    = 6.3973700395548193e-07
-    + mean   = 5.3728440645572577e-08
-    + stddev = 3.4719438263617981e-07
+    + min    = -8.5375673983992523e-06
+    + max    = 3.5867074518175159e-07
+    + mean   = 5.6778956271561609e-08
+    + stddev = 3.4091365466853978e-07
   - water_vapor_mixing_ratio_wrt_moist_air (10 levels):
-    + min    = -1.3955626656231293e-09
+    + min    = -5.3079761110632012e-10
     + max    = 3.6863836528339579e-08
-    + mean   = 5.5368785856257751e-11
-    + stddev = 8.7098950105184923e-10
+    + mean   = 4.8066540113928860e-11
+    + stddev = 8.5721262507187837e-10

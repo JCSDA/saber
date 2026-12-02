@@ -36,17 +36,17 @@ Inner inverse test for block BifourierSpectralVorDivToGridWind passed: U Uinv (U
 Outer inverse test for block BifourierSpectralVorDivToGridWind passed: Uinv U (Uinv x) == (Uinv x)
 Covariance norms: 
 - air_upward_absolute_vorticity: 
-  + correlation square-root: 1.9226658528927468e-01
-  + standard-deviation:      6.5001312963133500e-05
+  + correlation square-root: 1.9226501416615460e-01
+  + standard-deviation:      6.5016383604293569e-05
 - air_horizontal_divergence: 
-  + correlation square-root: 1.8189348315197634e-01
-  + standard-deviation:      5.6762970499231553e-05
+  + correlation square-root: 1.8186694450466812e-01
+  + standard-deviation:      5.6770904233466600e-05
 - air_temperature_and_log_of_air_pressure_at_surface: 
-  + correlation square-root: 4.7763273418045959e-01
-  + standard-deviation:      8.6271727935686238e-01
+  + correlation square-root: 4.7552931684070465e-01
+  + standard-deviation:      8.6445005429136312e-01
 - water_vapor_mixing_ratio_wrt_moist_air: 
-  + correlation square-root: 3.1743496900682738e-01
-  + standard-deviation:      5.1098221934781020e-04
+  + correlation square-root: 3.1770924931802486e-01
+  + standard-deviation:      5.1133487908238046e-04
 Adjoint test for block BifourierCovariance passed
 Square-root test for block BifourierCovariance passed
 Covariance(SABER) * Increment:
@@ -60,10 +60,10 @@ Covariance(SABER) * Increment:
     + min    = 0.0000000000000000e+00
     + max    = 0.0000000000000000e+00
   - air_temperature_and_log_of_air_pressure_at_surface (11 levels):
-    + min    = -4.1522959912028848e-03
-    + max    = 7.9469806358967665e-02
-    + mean   = 1.0496016668786438e-04
-    + stddev = 2.3940064332153401e-03
+    + min    = -1.6040052835317091e-03
+    + max    = 7.9760830326454743e-02
+    + mean   = 1.0496016668786460e-04
+    + stddev = 2.3578816221909455e-03
   - water_vapor_mixing_ratio_wrt_moist_air (10 levels):
     + min    = 0.0000000000000000e+00
     + max    = 0.0000000000000000e+00

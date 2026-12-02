@@ -2325,23 +2325,28 @@ void BifourierTransformBase::setupLocalSpectralSpace() {
 
   // Compute spectral norm sum
   std::vector<double> spNormSum(nwGlb_, 0.0);
+  std::vector<int> spNormCount(nwGlb_, 0);
   for (size_t js = 0; js < ns_; ++js) {
     for (size_t jw = 0; jw < nw_; ++jw) {
       // Update spectral norm sum
       const size_t jwGlb = jw + nwStartPerTask_[myrank_];
       if (includeWavenumber(js, jw)) {
         spNormSum[jwGlb] += spNormVec_[js];
+        ++spNormCount[jwGlb];
       }
     }
   }
 
   // Reduce spectral norm sum
   comm_.allReduceInPlace(spNormSum.begin(), spNormSum.end(), eckit::mpi::sum());
+  comm_.allReduceInPlace(spNormCount.begin(), spNormCount.end(), eckit::mpi::sum());
 
-  // Inverse spectral norm sum
+  // Average spectral sum and inverse spectral norm sum
+  spNormAvg_.resize(nw_, 0.0);
   spNormSumInv_.resize(nw_, 0.0);
   for (size_t jw = 0; jw < nw_; ++jw) {
     const size_t jwGlb = jw + nwStartPerTask_[myrank_];
+    spNormAvg_[jw] = spNormSum[jwGlb]/static_cast<double>(spNormCount[jwGlb]);
     ASSERT(spNormSum[jwGlb] > 0.0);
     spNormSumInv_[jw] = 1.0/spNormSum[jwGlb];
   }

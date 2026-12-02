@@ -249,6 +249,10 @@ class BifourierTransformBase : public util::Printable,
   const double & spNorm(const size_t & js) const
     {return spNormVec_[js];}
 
+  // Return spNormAvg for this total wavenumber
+  const double & spNormAvg(const size_t & jw) const
+    {return spNormAvg_[jw];}
+
   // Return spNormSumInv for this total wavenumber
   const double & spNormSumInv(const size_t & jw) const
     {return spNormSumInv_[jw];}
@@ -534,6 +538,9 @@ class BifourierTransformBase : public util::Printable,
 
   // Control vector size
   std::string ctlVecHash_;
+
+  // Spectral norm average
+  std::vector<double> spNormAvg_;
 
   // Spectral norm sum inverse
   std::vector<double> spNormSumInv_;

@@ -38,28 +38,28 @@ Adjoint test for block BifourierSpectralVorDivToGridWind passed
 Inner inverse test for block BifourierSpectralVorDivToGridWind passed: U Uinv (U x) == (U x)
 Outer inverse test for block BifourierSpectralVorDivToGridWind passed: Uinv U (Uinv x) == (Uinv x)
 Regression norms: 
-- air_horizontal_divergence from balanced_air_pressure: 3.1847255575448957e-02
-- air_temperature_and_log_of_air_pressure_at_surface from balanced_air_pressure: 4.2447621689135258e+02
-- air_temperature_and_log_of_air_pressure_at_surface from air_horizontal_divergence: 4.2555929216387253e+06
-- water_vapor_mixing_ratio_wrt_moist_air from balanced_air_pressure: 2.7565506902724934e-01
-- water_vapor_mixing_ratio_wrt_moist_air from air_horizontal_divergence: 1.6875750186370162e+03
-- water_vapor_mixing_ratio_wrt_moist_air from air_temperature_and_log_of_air_pressure_at_surface: 7.9130259301297068e+00
+- air_horizontal_divergence from balanced_air_pressure: 3.1466716924663116e-02
+- air_temperature_and_log_of_air_pressure_at_surface from balanced_air_pressure: 4.3289038393645518e+02
+- air_temperature_and_log_of_air_pressure_at_surface from air_horizontal_divergence: 4.3283945483419495e+06
+- water_vapor_mixing_ratio_wrt_moist_air from balanced_air_pressure: 2.7406056921580518e-01
+- water_vapor_mixing_ratio_wrt_moist_air from air_horizontal_divergence: 1.7109540808613522e+03
+- water_vapor_mixing_ratio_wrt_moist_air from air_temperature_and_log_of_air_pressure_at_surface: 7.9216284689187715e+00
 Adjoint test for block BifourierAromeBalance passed
 Inner inverse test for block BifourierAromeBalance passed: U Uinv (U x) == (U x)
 Outer inverse test for block BifourierAromeBalance passed: Uinv U (Uinv x) == (Uinv x)
 Covariance norms: 
 - air_upward_absolute_vorticity: 
-  + correlation square-root: 1.9218428691272108e-01
-  + standard-deviation:      6.5143420989835165e-05
+  + correlation square-root: 1.9219930959428280e-01
+  + standard-deviation:      6.5155762684375625e-05
 - air_horizontal_divergence: 
-  + correlation square-root: 1.8259396896072611e-01
-  + standard-deviation:      5.6666023834226092e-05
+  + correlation square-root: 1.8255239709083118e-01
+  + standard-deviation:      5.6664374096567659e-05
 - water_vapor_mixing_ratio_wrt_moist_air: 
-  + correlation square-root: 3.3463173529544199e-01
-  + standard-deviation:      5.0448098900994845e-04
+  + correlation square-root: 3.3469533102482857e-01
+  + standard-deviation:      5.0479487052599811e-04
 - air_temperature_and_log_of_air_pressure_at_surface: 
-  + correlation square-root: 4.4875712973080256e-01
-  + standard-deviation:      8.4643790964130616e-01
+  + correlation square-root: 4.4846601524790125e-01
+  + standard-deviation:      8.4613420293511488e-01
 Adjoint test for block BifourierCovariance passed
 Square-root test for block BifourierCovariance passed
 Covariance(SABER) * Increment:
@@ -67,27 +67,27 @@ Covariance(SABER) * Increment:
   Geometry: structured [3848]
   Fields:
   - geographical_x_wind (10 levels):
-    + min    = -5.6278520337329336e-04
-    + max    = 5.6278468239193905e-04
-    + mean   = 7.3157341442982805e-11
-    + stddev = 1.7735531051198667e-04
+    + min    = -5.8529206399169720e-04
+    + max    = 5.8529179012083773e-04
+    + mean   = 6.7056352887993845e-11
+    + stddev = 1.7829161079644350e-04
   - geographical_y_wind (10 levels):
-    + min    = -5.1162699089323188e-04
-    + max    = 5.1163042808617751e-04
-    + mean   = 3.1055969917275282e-10
-    + stddev = 1.3049257705688251e-04
+    + min    = -5.0160942394794497e-04
+    + max    = 5.0161279384125360e-04
+    + mean   = 3.2164992215592320e-10
+    + stddev = 1.2738138897279937e-04
   - air_temperature (10 levels):
-    + min    = -4.3635444337762064e-03
-    + max    = 8.5303931229345598e-02
-    + mean   = 1.5856224813298072e-04
-    + stddev = 3.3438743539080029e-03
+    + min    = -2.8925178336502810e-03
+    + max    = 8.5263254840573233e-02
+    + mean   = 1.5856224813298313e-04
+    + stddev = 3.2873447395954441e-03
   - log_of_air_pressure_at_surface (1 levels):
-    + min    = -6.8858343028637503e-06
-    + max    = 2.4887642823150154e-06
-    + mean   = 9.2274858954481179e-08
-    + stddev = 1.2369153230678014e-06
+    + min    = -6.8860608904111585e-06
+    + max    = 2.1643123495841863e-06
+    + mean   = 9.2274858954479737e-08
+    + stddev = 1.2242523505072434e-06
   - water_vapor_mixing_ratio_wrt_moist_air (10 levels):
-    + min    = -9.3521441859673848e-07
-    + max    = 6.5952060461326480e-06
+    + min    = -7.9008931918938129e-07
+    + max    = 6.5944521323109201e-06
     + mean close to zero
-    + stddev = 3.4507888920943049e-07
+    + stddev = 3.4051977004957493e-07

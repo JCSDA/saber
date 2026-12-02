@@ -108,13 +108,6 @@ BifourierCovarianceImpl::BifourierCovarianceImpl(const oops::GeometryData & geom
       // Get number of levels
       const size_t nz = var.getLevels();
 
-      // Create correlation square-root
-      atlas::Field corSqrtField("corSqrt", make_datatype<double>(),
-        make_shape(trans_->nw(), nz, nz));
-
-      // Get correlation square-root view
-      auto corSqrtView = make_view<double, 3>(corSqrtField);
-
       // Get vertical coordinate
       std::string vertCoordName;
       const std::string key = var.name() + ".vert_coord";
@@ -175,72 +168,64 @@ BifourierCovarianceImpl::BifourierCovarianceImpl(const oops::GeometryData & geom
       // Get horizontal correlation in spectral space
       const auto horCorSpView = make_view<double, 2>(horCorSpFset[var.name()]);
 
-      // Create horizontal spectral variance field
-      atlas::Field horSpecVarField("horSpecVar", make_datatype<double>(),
-        make_shape(trans_->nw(), nz));
+      // Create horizontal spectral standard-deviation field for each coefficient
+      createField2D("horSqrt", trans_->ns(), var, data_);
 
-      // Get horizontal spectral variance view
-      auto horSpecVarView = make_view<double, 2>(horSpecVarField);
+      // Get horizontal spectral standard-deviation view
+      auto horSqrtView = getView2D("horSqrt", var, data_);
 
-      // Set horizontal spectral variance to zero
-      horSpecVarView.assign(0.0);
-
-      // Compute horizontal spectral variance
+      // Compute horizontal spectral standard-deviation and grid-point variance
+      std::vector<double> variance(nz, 0.0);
+      size_t jsReRe = trans_->ns();
       for (size_t js = 0; js < trans_->ns(); ++js) {
-        if ((trans_->l(js) == 0) && (trans_->q(js) == 0)) {
-          const size_t jw = trans_->jw(js);
-          for (size_t jzI = 0; jzI < nz; ++jzI) {
-            horSpecVarView(jw, jzI) += horCorSpView(js, jzI);
+        if (trans_->q(js) == 0) {
+          jsReRe = js;
+        }
+        ASSERT(jsReRe < trans_->ns());
+        for (size_t jz = 0; jz < nz; ++jz) {
+          horSqrtView(js, jz) = std::max(horCorSpView(jsReRe, jz), 0.0);
+          if (trans_->q(js) == 0) {
+            variance[jz] += horSqrtView(js, jz)*trans_->spNorm(js);
           }
+          horSqrtView(js, jz) = std::sqrt(horSqrtView(js, jz)/trans_->spNorm(js));
         }
       }
 
-      // Reduce horizontal spectral variance
-      trans_->reduceCov(horSpecVarField);
+      // Communication
+      comm_.allReduceInPlace(variance.begin(), variance.end(), eckit::mpi::sum());
 
-      // Compute horizontal spectral standard-deviation
-      for (size_t jw = 0; jw < trans_->nw(); ++jw) {
-        for (size_t jzI = 0; jzI < nz; ++jzI) {
-          horSpecVarView(jw, jzI) = std::max(horSpecVarView(jw, jzI), 0.0);
-          horSpecVarView(jw, jzI) = std::sqrt(horSpecVarView(jw, jzI));
+      // Normalize to a unit grid-point variance
+      for (size_t jz = 0; jz < nz; ++jz) {
+        ASSERT(variance[jz] > 0.0);
+        const double norm = 1.0/std::sqrt(variance[jz]);
+        for (size_t js = 0; js < trans_->ns(); ++js) {
+          horSqrtView(js, jz) *= norm;
         }
       }
 
-      // Compute correlation square-root
-      for (size_t jw = 0; jw < trans_->nw(); ++jw) {
-        for (size_t jzI = 0; jzI < nz; ++jzI) {
-          for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
-            corSqrtView(jw, jzI, jzJ) = horSpecVarView(jw, jzI)*es.eigenvectors().col(jzJ)[jzI]
-              *std::sqrt(es.eigenvalues()[jzJ]);
-          }
-        }
-      }
+      // Create vertical correlation square-root field
+      createField2D("verSqrt", var, data_);
 
-      // Create covariance field
-      createField3D("cov", trans_->nw(), var, data_);
+      // Get vertical correlation square-root view
+      auto verSqrtView = getView2D("verSqrt", var, data_);
 
-      // Get covariance view
-      auto covView = getView3D("cov", var, data_);
-
-      // Compute covariance matrix
-      for (size_t jw = 0; jw < trans_->nw(); ++jw) {
-        for (size_t jzI = 0; jzI < nz; ++jzI) {
-          for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
-            for (size_t jz3 = 0; jz3 < nz; ++jz3) {
-              covView(jw, jzI, jzJ) += corSqrtView(jw, jzI, jz3)*corSqrtView(jw, jzJ, jz3);
-            }
-          }
+      // Compute vertical correlation square-root
+      for (size_t jzI = 0; jzI < nz; ++jzI) {
+        for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
+          verSqrtView(jzI, jzJ) = es.eigenvectors().col(jzJ)[jzI]*std::sqrt(es.eigenvalues()[jzJ]);
         }
       }
     }
 
-    // Compute square-root
-    computeSquareRoot();
-
-    // Update the standard-deviation
     for (const auto & var : vars_) {
       // Get number of levels
       const size_t nz = var.getLevels();
+
+      // Create standard-deviation field
+      createField1D("stdDev", var, data_);
+
+      // Get standard-deviation view
+      auto stdDevView = getView1D("stdDev", var, data_);
 
       // Get standard-deviation profile if present (default = 1.0)
       std::vector<double> stdDev(nz, 1.0);
@@ -252,17 +237,11 @@ BifourierCovarianceImpl::BifourierCovarianceImpl(const oops::GeometryData & geom
         }
       }
 
-      // Get standard-deviation view
-      auto stdDevView = getView1D("stdDev", var, data_);
-
       // Copy standard-deviation
       for (size_t jzI = 0; jzI < nz; ++jzI) {
         stdDevView(jzI) = stdDev[jzI];
       }
     }
-
-    // Compute diagnostics
-    computeDiagnostics();
 
     // Print norms
     print(oops::Log::test());
@@ -287,21 +266,37 @@ void BifourierCovarianceImpl::multiplySqrt(oops::FieldSet3D & fset) const {
     auto view = getView2D(var, fset);
     auto copyView = make_view<double, 2>(copyField);
 
-    // Get correlation square-root view
-    const auto corSqrtView = getView3D("corSqrt", var, data_);
+    // Set output field to zero
+    view.assign(0.0);
 
     // Get standard-deviation view
     const auto stdDevView = getView1D("stdDev", var, data_);
 
-    // Set output field to zero
-    view.assign(0.0);
+    if (params_.profiles.value()) {
+      // Get correlation square-root horizontal and vertical views
+      const auto horSqrtView = getView2D("horSqrt", var, data_);
+      const auto verSqrtView = getView2D("verSqrt", var, data_);
 
-    // Apply correlation square-root
-    for (size_t js = 0; js < trans_->ns(); ++js) {
-      const size_t jw = trans_->jw(js);
-      for (size_t jzI = 0; jzI < nz; ++jzI) {
-        for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
-          view(js, jzI) += corSqrtView(jw, jzI, jzJ)*copyView(js, jzJ);
+      // Apply vertical correlation square-root
+      for (size_t js = 0; js < trans_->ns(); ++js) {
+        for (size_t jzI = 0; jzI < nz; ++jzI) {
+          for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
+            view(js, jzI) += horSqrtView(js, jzI)*verSqrtView(jzI, jzJ)*copyView(js, jzJ);
+          }
+        }
+      }
+    } else {
+      // Get correlation square-root view
+      const auto corSqrtView = getView3D("corSqrt", var, data_);
+
+      // Apply vertical correlation square-root
+      for (size_t js = 0; js < trans_->ns(); ++js) {
+        const size_t jw = trans_->jw(js);
+        const double fact = std::sqrt(trans_->spNormAvg(jw)/trans_->spNorm(js));
+        for (size_t jzI = 0; jzI < nz; ++jzI) {
+          for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
+            view(js, jzI) += corSqrtView(jw, jzI, jzJ)*fact*copyView(js, jzJ);
+          }
         }
       }
     }
@@ -351,14 +346,11 @@ void BifourierCovarianceImpl::multiplySqrtAD(oops::FieldSet3D & fset) const {
     auto view = getView2D(var, fset);
     auto copyView = make_view<double, 2>(copyField);
 
-    // Get correlation square-root view
-    const auto corSqrtView = getView3D("corSqrt", var, data_);
+    // Set output field to zero
+    view.assign(0.0);
 
     // Get standard-deviation view
     const auto stdDevView = getView1D("stdDev", var, data_);
-
-    // Set output field to zero
-    view.assign(0.0);
 
     if (!params_.correlation.value()) {
       // Apply standard-deviation
@@ -369,12 +361,31 @@ void BifourierCovarianceImpl::multiplySqrtAD(oops::FieldSet3D & fset) const {
       }
     }
 
-    // Apply covariance square-root
-    for (size_t js = 0; js < trans_->ns(); ++js) {
-      const size_t jw = trans_->jw(js);
-      for (size_t jzI = 0; jzI < nz; ++jzI) {
-        for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
-          view(js, jzI) += corSqrtView(jw, jzJ, jzI)*copyView(js, jzJ);
+    if (params_.profiles.value()) {
+      // Get correlation square-root horizontal and vertical views
+      const auto horSqrtView = getView2D("horSqrt", var, data_);
+      const auto verSqrtView = getView2D("verSqrt", var, data_);
+
+      // Apply vertical correlation square-root
+      for (size_t js = 0; js < trans_->ns(); ++js) {
+        for (size_t jzI = 0; jzI < nz; ++jzI) {
+          for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
+            view(js, jzI) += horSqrtView(js, jzJ)*verSqrtView(jzJ, jzI)*copyView(js, jzJ);
+          }
+        }
+      }
+    } else {
+      // Get correlation square-root view
+      const auto corSqrtView = getView3D("corSqrt", var, data_);
+
+      // Apply vertical correlation square-root
+      for (size_t js = 0; js < trans_->ns(); ++js) {
+        const size_t jw = trans_->jw(js);
+        const double fact = std::sqrt(trans_->spNormAvg(jw)/trans_->spNorm(js));
+        for (size_t jzI = 0; jzI < nz; ++jzI) {
+          for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
+            view(js, jzI) += corSqrtView(jw, jzJ, jzI)*fact*copyView(js, jzJ);
+          }
         }
       }
     }
@@ -791,6 +802,10 @@ void BifourierCovarianceImpl::write() const {
   oops::Log::trace() << classname() << "::write starting" << std::endl;
 
   if (params_.write.value()) {
+    if (params_.profiles.value()) {
+      throw eckit::Exception("cannot write file for a covariance based on profiles", Here());
+    }
+
     // Create covariance fieldset
     atlas::FieldSet covData;
 
@@ -1122,8 +1137,8 @@ void BifourierCovarianceImpl::computeSquareRoot() {
     for (size_t jz2 = 0; jz2 < nz; ++jz2) {
       for (size_t js = 0; js < trans_->ns(); ++js) {
         if (trans_->q(js) == 0) {
-          const double fact = trans_->spNorm(js)*trans_->spNorm(js);
           const size_t jw = trans_->jw(js);
+          const double fact = trans_->spNorm(js)*trans_->spNormAvg(jw);
           for (size_t jz1 = 0; jz1 < nz; ++jz1) {
             variance[jz2] += corSqrtView(jw, jz2, jz1)*corSqrtView(jw, jz2, jz1)*fact;
           }
@@ -1237,8 +1252,8 @@ void BifourierCovarianceImpl::computeDiagnostics() {
     // Compute vertical covariance
     for (size_t js = 0; js < trans_->ns(); ++js) {
       if (trans_->q(js) == 0) {
-        const double fact = trans_->spNorm(js)*trans_->spNorm(js);
         const size_t jw = trans_->jw(js);
+        const double fact = trans_->spNorm(js)*trans_->spNormAvg(jw);
         for (size_t jz2 = 0; jz2 < nz; ++jz2) {
           for (size_t jz1 = 0; jz1 < nz; ++jz1) {
             vertCovView(jz2, jz1) += covView(jw, jz2, jz1)*fact;
@@ -1278,8 +1293,8 @@ void BifourierCovarianceImpl::computeDiagnostics() {
     for (size_t jz = 0; jz < nz; ++jz) {
       for (size_t js = 0; js < trans_->ns(); ++js) {
         if (trans_->q(js) == 0) {
-          const double fact = trans_->spNorm(js)*trans_->spNorm(js);
           const size_t jw = trans_->jw(js);
+          const double fact = trans_->spNorm(js)*trans_->spNormAvg(jw);
           specVar[jz] += covView(jw, jz, jz)*fact;
           lapSpecVar[jz] += trans_->lapDir(js)*covView(jw, jz, jz)*fact;
         }
@@ -1311,8 +1326,35 @@ void BifourierCovarianceImpl::print(std::ostream & os) const {
     // Get number of levels
     const size_t nz = var.getLevels();
 
-    // Get correlation square-root field
-    const auto corSqrtField = getField("corSqrt", var, data_);
+    // Correlation square-root norm
+    double corSqrtNorm = 0.0;
+    if (params_.profiles.value()) {
+      // Get correlation square-root horizontal and vertical views
+      const auto horSqrtView = getView2D("horSqrt", var, data_);
+      const auto verSqrtView = getView2D("verSqrt", var, data_);
+
+      // Compute squared norm
+      for (size_t js = 0; js < trans_->ns(); ++js) {
+        for (size_t jzI = 0; jzI < nz; ++jzI) {
+          corSqrtNorm += horSqrtView(js, jzI)*horSqrtView(js, jzI);
+        }
+      }
+      comm_.allReduceInPlace(corSqrtNorm, eckit::mpi::sum());
+      for (size_t jzI = 0; jzI < nz; ++jzI) {
+        for (size_t jzJ = 0; jzJ < nz; ++jzJ) {
+          corSqrtNorm += verSqrtView(jzI, jzJ)*verSqrtView(jzI, jzJ);
+        }
+      }
+
+      // Take square-root
+      corSqrtNorm = std::sqrt(corSqrtNorm);
+    } else {
+      // Get correlation square-root field
+      const auto corSqrtField = getField("corSqrt", var, data_);
+
+      // Compute correlation square-root norm
+      corSqrtNorm = trans_->normCov(corSqrtField);
+    }
 
     // Get standard-deviation view
     const auto stdDevView = getView1D("stdDev", var, data_);
@@ -1328,7 +1370,7 @@ void BifourierCovarianceImpl::print(std::ostream & os) const {
 
     // Print norms
     os << "- " << var.name() << ": " << std::endl;
-    os << "  + correlation square-root: " << trans_->normCov(corSqrtField) << std::endl;
+    os << "  + correlation square-root: " << corSqrtNorm << std::endl;
     os << "  + standard-deviation:      " << stdDevNorm << std::endl;
   }
 }

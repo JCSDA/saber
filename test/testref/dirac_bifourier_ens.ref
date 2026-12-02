@@ -36,7 +36,7 @@ Inner inverse test for block BifourierSpectralToGrid passed: U Uinv (U x) == (U 
 Outer inverse test for block BifourierSpectralToGrid passed: Uinv U (Uinv x) == (Uinv x)
 Covariance norms: 
 - allVars: 
-  + correlation square-root: 4.4313484486468391e-01
+  + correlation square-root: 3.7858412745665517e+00
   + standard-deviation:      3.3166247903553998e+00
 Adjoint test for block BifourierCovariance passed
 Adjoint test for the multivariate central block passed
@@ -49,27 +49,27 @@ Covariance(SABER) * Increment:
   Geometry: structured [3848]
   Fields:
   - geographical_x_wind (10 levels):
-    + min    = -2.5919736589596061e-03
-    + max    = 1.0531480471549596e-04
-    + mean   = -8.8468812090048229e-07
-    + stddev = 3.5696152575289037e-05
+    + min    = -2.3786019188041575e-03
+    + max    = 1.3417443257622165e-04
+    + mean   = -9.4065869844143148e-07
+    + stddev = 3.2968723472336605e-05
   - geographical_y_wind (10 levels):
-    + min    = -2.2471564944108015e-03
-    + max    = 4.7753148996669634e-04
-    + mean   = -3.8797282142050407e-07
-    + stddev = 2.1191188905744279e-05
+    + min    = -1.9610305348123553e-03
+    + max    = 5.7283089479408060e-04
+    + mean   = -8.6413159686794089e-08
+    + stddev = 1.7623353665344823e-05
   - air_temperature (10 levels):
-    + min    = -3.7472693323330388e-03
-    + max    = 3.9479701524968318e-02
-    + mean   = 6.1233107819585520e-06
-    + stddev = 3.7781057595788394e-04
+    + min    = -4.0959805291127908e-03
+    + max    = 4.1582741518366190e-02
+    + mean   = 7.5685822251040945e-06
+    + stddev = 3.9344145037380717e-04
   - log_of_air_pressure_at_surface (1 levels):
-    + min    = -8.4552706555393278e-07
-    + max    = 4.6767741233129136e-06
-    + mean   = 2.2027997001789333e-08
-    + stddev = 2.1506246937127339e-07
+    + min    = -9.7576228030958886e-07
+    + max    = 4.4838308461452895e-06
+    + mean   = 1.7096256535445259e-08
+    + stddev = 1.8960598838579939e-07
   - water_vapor_mixing_ratio_wrt_moist_air (10 levels):
-    + min    = -2.5870417799023146e-06
-    + max    = 6.9951553652409302e-06
-    + mean   = 2.6414064085358665e-09
-    + stddev = 8.3959535273562472e-08
+    + min    = -3.3094970772838620e-06
+    + max    = 7.7907787373818283e-06
+    + mean   = 1.7483416096981605e-09
+    + stddev = 8.5361616941963917e-08
