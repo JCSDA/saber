@@ -3,98 +3,98 @@ Member 0:
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.7014611085291818e+00
-    + max    = 3.0212558048365610e+00
-    + mean   = 8.7502456773633691e-02
-    + stddev = 1.0306630163066413e+00
+    + min    = -3.6936775824706718e+00
+    + max    = 3.0351596603779827e+00
+    + mean   = 8.9803523811899391e-02
+    + stddev = 1.0317626745511472e+00
 
 Member 1: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.4010558808303055e+00
-    + max    = 2.5788191034896490e+00
-    + mean   = -1.8251836911504721e-01
-    + stddev = 9.5496984694468645e-01
+    + min    = -3.3934325095950153e+00
+    + max    = 2.6151902133407208e+00
+    + mean   = -1.8145797766000368e-01
+    + stddev = 9.5470006749452263e-01
 
 Member 2: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.0500984508829716e+00
-    + max    = 3.0521462146506444e+00
-    + mean   = 8.9816958872845604e-02
-    + stddev = 9.4404099129341923e-01
+    + min    = -3.0508243189740560e+00
+    + max    = 3.1085579646925940e+00
+    + mean   = 9.5860332312441870e-02
+    + stddev = 9.4790552025576158e-01
 
 Member 3: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.4617853465826456e+00
-    + max    = 3.0712020028781923e+00
-    + mean   = 3.1930259357789571e-02
-    + stddev = 9.4115815412273285e-01
+    + min    = -3.4500837745663846e+00
+    + max    = 3.0497886084018493e+00
+    + mean   = 3.1566150850553018e-02
+    + stddev = 9.3514161793693207e-01
 
 Member 4: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.3289208467798566e+00
-    + max    = 4.4714947162858509e+00
-    + mean   = 4.5148966786088630e-02
-    + stddev = 1.0215721379742499e+00
+    + min    = -3.2864886691557231e+00
+    + max    = 4.4830323347488195e+00
+    + mean   = 4.4679111436088992e-02
+    + stddev = 1.0213665982037534e+00
 
 Member 5: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.4494236018683808e+00
-    + max    = 3.0515205058222841e+00
-    + mean   = -2.5561354458087149e-01
-    + stddev = 9.3246328289666092e-01
+    + min    = -3.4786961373777014e+00
+    + max    = 3.0811377747381874e+00
+    + mean   = -2.5838619556910752e-01
+    + stddev = 9.3632373908304367e-01
 
 Member 6: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -2.3929569532964901e+00
-    + max    = 3.2899421200842274e+00
-    + mean   = 1.4081653008047515e-01
-    + stddev = 9.5397304425722429e-01
+    + min    = -2.4000388039206619e+00
+    + max    = 3.3183355431528581e+00
+    + mean   = 1.4960327439476298e-01
+    + stddev = 9.5523115055356700e-01
 
 Member 7: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -2.6797738746546695e+00
-    + max    = 2.9644578266118549e+00
-    + mean   = 9.3725340244502464e-02
-    + stddev = 8.9442756230085396e-01
+    + min    = -2.6569316284641200e+00
+    + max    = 3.0057406706060039e+00
+    + mean   = 9.8301007202676746e-02
+    + stddev = 8.9802415803501479e-01
 
 Member 8: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.6199029709653860e+00
-    + max    = 3.7608451995814374e+00
-    + mean   = -1.3795317837521376e-01
-    + stddev = 1.0865500211192920e+00
+    + min    = -3.5873538815757189e+00
+    + max    = 3.8007254455373087e+00
+    + mean   = -1.3396363700342892e-01
+    + stddev = 1.0880744204787847e+00
 
 Member 9: 
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: CS-LFR-12 [864]
   Fields:
   - air_horizontal_streamfunction (10 levels):
-    + min    = -3.3672112618774284e+00
-    + max    = 2.7458995991670605e+00
-    + mean   = -9.0100871784723216e-02
-    + stddev = 9.0873755937645573e-01
+    + min    = -3.3564898844065043e+00
+    + max    = 2.7356395801733968e+00
+    + mean   = -9.0882867827242017e-02
+    + stddev = 9.1010392327041756e-01
 

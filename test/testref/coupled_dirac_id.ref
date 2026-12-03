@@ -31,18 +31,18 @@ IncrementCoupled: quench
     + min close to zero
     + max    = 4.0000000000000000e+00
     + mean   = 1.4814814814814814e-03
-    + stddev = 7.6980035891949739e-02
+    + stddev = 7.6980035891946616e-02
 IncrementCoupled: quench2
 - Valid time: 2010-01-01T12:00:00Z
   Geometry: F10 [800]
   Fields:
   - air_horizontal_streamfunction (10 levels):
     + min close to zero
-    + max    = 3.8124013112978044e+00
-    + mean   = 2.7171863362235389e-03
-    + stddev = 6.2610810357832364e-02
+    + max    = 3.8130977463492046e+00
+    + mean   = 2.7153921827224063e-03
+    + stddev = 6.2612553345369887e-02
   - air_horizontal_velocity_potential (10 levels):
     + min close to zero
-    + max    = 3.8065697952602293e+00
-    + mean   = 2.1344080405865759e-02
-    + stddev = 1.9294872194770990e-01
+    + max    = 3.7752849049333408e+00
+    + mean   = 2.1301874292096675e-02
+    + stddev = 1.9232149164775009e-01

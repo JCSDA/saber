@@ -245,7 +245,7 @@ void randomize(const oops::GeometryData & geom,
       fset[var] = rand[var];
 
       // apply diffusion square root, then normalization.
-      group.diffusion->multiplySqrtTL(rand);
+      group.diffusion->multiplySqrt(rand);
       applyNormSqrt(geom.functionSpace(), group, rand[var]);
     }
   }
@@ -315,7 +315,7 @@ void multiply(const oops::GeometryData & geom,
         // do diffusion
         applyNormSqrt(fs, group, common);
         group.diffusion->multiplySqrtAD(fset);
-        group.diffusion->multiplySqrtTL(fset);
+        group.diffusion->multiplySqrt(fset);
         applyNormSqrt(fs, group, common);
 
         // put vertical levels back to source
@@ -328,7 +328,7 @@ void multiply(const oops::GeometryData & geom,
         fset.add(field);
         applyNormSqrt(fs, group, field);
         group.diffusion->multiplySqrtAD(fset);
-        group.diffusion->multiplySqrtTL(fset);
+        group.diffusion->multiplySqrt(fset);
         applyNormSqrt(fs, group, field);
       }
     }
@@ -369,8 +369,7 @@ void filter(const std::vector<Group> & groups,
     for (auto & field : fieldSubset) {
       atlas::FieldSet fset;
       fset.add(field);
-      group.diffusion->multiplySqrtAD(fset);
-      group.diffusion->multiplySqrtTL(fset);
+      group.diffusion->multiply(fset);
     }
     // end of group loop
   }
@@ -635,7 +634,7 @@ void directCalibration(const oops::GeometryData & geom,
           std::vector<size_t>{levels}, std::vector<std::string>{"rand"});
 
         // apply sqrt of horizontal diffusion
-        group.diffusion->multiplySqrtTL(rand, oops::Diffusion::Mode::HorizontalOnly);
+        group.diffusion->multiplySqrt(rand, oops::Diffusion::Mode::HorizontalOnly);
 
         // keep track of the stats needed for a running variance calculation
         // (Welford 1962 algorithm)
@@ -692,7 +691,7 @@ void directCalibration(const oops::GeometryData & geom,
 
         // apply vertical diffusion
         group.diffusion->multiplySqrtAD(normLvl, oops::Diffusion::Mode::VerticalOnly);
-        group.diffusion->multiplySqrtTL(normLvl, oops::Diffusion::Mode::VerticalOnly);
+        group.diffusion->multiplySqrt(normLvl, oops::Diffusion::Mode::VerticalOnly);
 
         // save the normalization coefficients for this level
         for (atlas::idx_t i = 0; i < fs.size(); i++) {

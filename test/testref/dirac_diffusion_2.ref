@@ -19,11 +19,11 @@ Covariance(SABER) * Increment:
   Fields:
   - air_horizontal_streamfunction (10 levels):
     + min close to zero
-    + max    = 9.5310032782445109e-01
-    + mean   = 6.7929658405588549e-04
-    + stddev = 1.5652702589458483e-02
+    + max    = 9.5327443658730115e-01
+    + mean   = 6.7884804568060157e-04
+    + stddev = 1.5653138336342472e-02
   - air_horizontal_velocity_potential (10 levels):
     + min close to zero
-    + max    = 9.5164244881505677e-01
-    + mean   = 5.3360201014664311e-03
-    + stddev = 4.8237180486919981e-02
+    + max    = 9.4382122623333520e-01
+    + mean   = 5.3254685730241688e-03
+    + stddev = 4.8080372911937522e-02
