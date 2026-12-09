@@ -14,6 +14,7 @@
 
 #include "eckit/utils/MD5.h"
 
+#include "oops/mpi/Redistribute.h"
 #include "oops/util/Logger.h"
 #include "oops/util/missingValues.h"
 
@@ -123,6 +124,9 @@ void LayerRC::setupParallelization() {
     xSendCounts_.push_back(rRecvCountsGlb_[jt*comm_.size()+myrank_]);
   }
 
+  // Check sparsity
+  rowsRedSparse_ = (oops::mpi::sparsity(comm_, xSendCounts_) >= params_.sparseThreshold.value());
+
   // Buffer size
   xSendSize_ = 0;
   for (const auto & n : xSendCounts_) xSendSize_ += n;
@@ -140,12 +144,14 @@ void LayerRC::setupParallelization() {
     redIndex_x[jnode] = indexXView(jnode);
     redIndex_y[jnode] = indexYView(jnode);
   }
-  xSendIndex_x_.resize(xSendSize_);
-  xSendIndex_y_.resize(xSendSize_);
-  comm_.allToAllv(redIndex_x.data(), rRecvCounts_.data(), rRecvDispls_.data(),
-    xSendIndex_x_.data(), xSendCounts_.data(), xSendDispls_.data());
-  comm_.allToAllv(redIndex_y.data(), rRecvCounts_.data(), rRecvDispls_.data(),
-    xSendIndex_y_.data(), xSendCounts_.data(), xSendDispls_.data());
+  xSendIndex_x_ = oops::mpi::redistribute(comm_, redIndex_x, rRecvCounts_, xSendCounts_, 1,
+    rowsRedSparse_, tag_);
+  ASSERT(xSendIndex_x_.size() == xSendSize_);
+  ++tag_;
+  xSendIndex_y_ = oops::mpi::redistribute(comm_, redIndex_y, rRecvCounts_, xSendCounts_, 1,
+    rowsRedSparse_, tag_);
+  ASSERT(xSendIndex_y_.size() == xSendSize_);
+  ++tag_;
 
   // Columns <=> rows
 
@@ -198,6 +204,9 @@ void LayerRC::setupParallelization() {
     ySendCounts_.push_back(xRecvCountsGlb_[jt*comm_.size()+myrank_]);
   }
 
+  // Check sparsity
+  colsRowsSparse_ = (oops::mpi::sparsity(comm_, ySendCounts_) >= params_.sparseThreshold.value());
+
   // Buffer size
   ySendSize_ = 0;
   for (const auto & n : ySendCounts_) ySendSize_ += n;
@@ -217,12 +226,14 @@ void LayerRC::setupParallelization() {
       xRecvIndex_y[jx*nyPerTask_[myrank_]+jy] = jy+nyStart_[myrank_];
     }
   }
-  ySendIndex_x_.resize(ySendSize_);
-  ySendIndex_y_.resize(ySendSize_);
-  comm_.allToAllv(xRecvIndex_x.data(), xRecvCounts_.data(), xRecvDispls_.data(),
-    ySendIndex_x_.data(), ySendCounts_.data(), ySendDispls_.data());
-  comm_.allToAllv(xRecvIndex_y.data(), xRecvCounts_.data(), xRecvDispls_.data(),
-    ySendIndex_y_.data(), ySendCounts_.data(), ySendDispls_.data());
+  ySendIndex_x_ = oops::mpi::redistribute(comm_, xRecvIndex_x, xRecvCounts_, ySendCounts_, 1,
+    colsRowsSparse_, tag_);
+  ASSERT(ySendIndex_x_.size() == ySendSize_);
+  ++tag_;
+  ySendIndex_y_ = oops::mpi::redistribute(comm_, xRecvIndex_y, xRecvCounts_, ySendCounts_, 1,
+    colsRowsSparse_, tag_);
+  ASSERT(ySendIndex_y_.size() == ySendSize_);
+  ++tag_;
 
   if (!params_.skipTests.value()) {
     // Tests
@@ -513,32 +524,21 @@ void LayerRC::redToRows(const atlas::Field & redField,
                         atlas::Field & rowsField) const {
   oops::Log::trace() << classname() << "::redToRows starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> rRecvCounts3D(comm_.size());
-  std::vector<int> rRecvDispls3D(comm_.size());
-  std::vector<int> xSendCounts3D(comm_.size());
-  std::vector<int> xSendDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    rRecvCounts3D[jt] = rRecvCounts_[jt]*nz_;
-    rRecvDispls3D[jt] = rRecvDispls_[jt]*nz_;
-    xSendCounts3D[jt] = xSendCounts_[jt]*nz_;
-    xSendDispls3D[jt] = xSendDispls_[jt]*nz_;
-  }
-
   // Serialize
   std::vector<double> rRecvVec(rRecvSize_*nz_);
   const auto redView = atlas::array::make_view<double, 2>(redField);
   for (size_t jnode = 0; jnode < rSize_; ++jnode) {
     for (size_t jz = 0; jz < nz_; ++jz) {
-      const size_t jv = rRecvDispls3D[xSendTask_[jnode]] + xSendOffset_[jnode]*nz_ + jz;
+      const size_t jv = (rRecvDispls_[xSendTask_[jnode]] + xSendOffset_[jnode])*nz_ + jz;
       rRecvVec[jv] = redView(jnode, jz);
     }
   }
 
   // Communication
-  std::vector<double> xSendVec(xSendSize_*nz_);
-  comm_.allToAllv(rRecvVec.data(), rRecvCounts3D.data(), rRecvDispls3D.data(),
-    xSendVec.data(), xSendCounts3D.data(), xSendDispls3D.data());
+  std::vector<double> xSendVec = oops::mpi::redistribute(comm_, rRecvVec, rRecvCounts_,
+    xSendCounts_, nz_, rowsRedSparse_, tag_);
+  ASSERT(xSendVec.size() == xSendSize_*nz_);
+  ++tag_;
 
   // Deserialize
   auto rowsView = atlas::array::make_view<double, 3>(rowsField);
@@ -560,18 +560,6 @@ void LayerRC::rowsToRed(const atlas::Field & rowsField,
                         atlas::Field & redField) const {
   oops::Log::trace() << classname() << "::rowsToRed starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> rRecvCounts3D(comm_.size());
-  std::vector<int> rRecvDispls3D(comm_.size());
-  std::vector<int> xSendCounts3D(comm_.size());
-  std::vector<int> xSendDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    rRecvCounts3D[jt] = rRecvCounts_[jt]*nz_;
-    rRecvDispls3D[jt] = rRecvDispls_[jt]*nz_;
-    xSendCounts3D[jt] = xSendCounts_[jt]*nz_;
-    xSendDispls3D[jt] = xSendDispls_[jt]*nz_;
-  }
-
   // Serialize
   const auto rowsView = atlas::array::make_view<double, 3>(rowsField);
   std::vector<double> xSendVec(xSendSize_*nz_);
@@ -585,15 +573,16 @@ void LayerRC::rowsToRed(const atlas::Field & rowsField,
   }
 
   // Communication
-  std::vector<double> rRecvVec(rRecvSize_*nz_);
-  comm_.allToAllv(xSendVec.data(), xSendCounts3D.data(), xSendDispls3D.data(),
-    rRecvVec.data(), rRecvCounts3D.data(), rRecvDispls3D.data());
+  std::vector<double> rRecvVec = oops::mpi::redistribute(comm_, xSendVec, xSendCounts_,
+    rRecvCounts_, nz_, rowsRedSparse_, tag_);
+  ASSERT(rRecvVec.size() == rRecvSize_*nz_);
+  ++tag_;
 
   // Deserialize
   auto redView = atlas::array::make_view<double, 2>(redField);
   for (size_t jnode = 0; jnode < rSize_; ++jnode) {
     for (size_t jz = 0; jz < nz_; ++jz) {
-      const size_t jv = rRecvDispls3D[xSendTask_[jnode]] + xSendOffset_[jnode]*nz_ + jz;
+      const size_t jv = (rRecvDispls_[xSendTask_[jnode]] + xSendOffset_[jnode])*nz_ + jz;
       redView(jnode, jz) = rRecvVec[jv];
     }
   }
@@ -654,35 +643,24 @@ void LayerRC::rowsToCols(const atlas::Field & rowsField,
                          atlas::Field & colsField) const {
   oops::Log::trace() << classname() << "::rowsToCols starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> xRecvCounts3D(comm_.size());
-  std::vector<int> xRecvDispls3D(comm_.size());
-  std::vector<int> ySendCounts3D(comm_.size());
-  std::vector<int> ySendDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    xRecvCounts3D[jt] = xRecvCounts_[jt]*nz_;
-    xRecvDispls3D[jt] = xRecvDispls_[jt]*nz_;
-    ySendCounts3D[jt] = ySendCounts_[jt]*nz_;
-    ySendDispls3D[jt] = ySendDispls_[jt]*nz_;
-  }
-
   // Serialize
   std::vector<double> xRecvVec(xRecvSize_*nz_);
   const auto rowsView = atlas::array::make_view<double, 3>(rowsField);
   for (size_t jx = 0; jx < nx_; ++jx) {
     for (size_t jy = 0; jy < nyPerTask_[myrank_]; ++jy) {
       for (size_t jz = 0; jz < nz_; ++jz) {
-        const size_t jv = xRecvDispls3D[ySendTask_[jx*nyPerTask_[myrank_]+jy]]
-          + ySendOffset_[jx*nyPerTask_[myrank_]+jy]*nz_ + jz;
+        const size_t jv = (xRecvDispls_[ySendTask_[jx*nyPerTask_[myrank_]+jy]]
+          + ySendOffset_[jx*nyPerTask_[myrank_]+jy])*nz_ + jz;
         xRecvVec[jv] = rowsView(jx, jy, jz);
       }
     }
   }
 
   // Communication
-  std::vector<double> ySendVec(ySendSize_*nz_);
-  comm_.allToAllv(xRecvVec.data(), xRecvCounts3D.data(), xRecvDispls3D.data(),
-    ySendVec.data(), ySendCounts3D.data(), ySendDispls3D.data());
+  std::vector<double> ySendVec = oops::mpi::redistribute(comm_, xRecvVec, xRecvCounts_,
+    ySendCounts_, nz_, colsRowsSparse_, tag_);
+  ASSERT(ySendVec.size() == ySendSize_*nz_);
+  ++tag_;
 
   // Deserialize
   auto colsView = atlas::array::make_view<double, 3>(colsField);
@@ -704,18 +682,6 @@ void LayerRC::colsToRows(const atlas::Field & colsField,
                          atlas::Field & rowsField) const {
   oops::Log::trace() << classname() << "::colsToRows starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> xRecvCounts3D(comm_.size());
-  std::vector<int> xRecvDispls3D(comm_.size());
-  std::vector<int> ySendCounts3D(comm_.size());
-  std::vector<int> ySendDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    xRecvCounts3D[jt] = xRecvCounts_[jt]*nz_;
-    xRecvDispls3D[jt] = xRecvDispls_[jt]*nz_;
-    ySendCounts3D[jt] = ySendCounts_[jt]*nz_;
-    ySendDispls3D[jt] = ySendDispls_[jt]*nz_;
-  }
-
   // Serialize
   const auto colsView = atlas::array::make_view<double, 3>(colsField);
   std::vector<double> ySendVec(ySendSize_*nz_);
@@ -729,17 +695,18 @@ void LayerRC::colsToRows(const atlas::Field & colsField,
   }
 
   // Communication
-  std::vector<double> xRecvVec(xRecvSize_*nz_);
-  comm_.allToAllv(ySendVec.data(), ySendCounts3D.data(), ySendDispls3D.data(),
-    xRecvVec.data(), xRecvCounts3D.data(), xRecvDispls3D.data());
+  std::vector<double> xRecvVec = oops::mpi::redistribute(comm_, ySendVec, ySendCounts_,
+    xRecvCounts_, nz_, colsRowsSparse_, tag_);
+  ASSERT(xRecvVec.size() == xRecvSize_*nz_);
+  ++tag_;
 
   // Deserialize
   auto rowsView = atlas::array::make_view<double, 3>(rowsField);
   for (size_t jx = 0; jx < nx_; ++jx) {
     for (size_t jy = 0; jy < nyPerTask_[myrank_]; ++jy) {
       for (size_t jz = 0; jz < nz_; ++jz) {
-        const size_t jv = xRecvDispls3D[ySendTask_[jx*nyPerTask_[myrank_]+jy]]
-          + ySendOffset_[jx*nyPerTask_[myrank_]+jy]*nz_ + jz;
+        const size_t jv = (xRecvDispls_[ySendTask_[jx*nyPerTask_[myrank_]+jy]]
+          + ySendOffset_[jx*nyPerTask_[myrank_]+jy])*nz_ + jz;
         rowsView(jx, jy, jz) = xRecvVec[jv];
       }
     }

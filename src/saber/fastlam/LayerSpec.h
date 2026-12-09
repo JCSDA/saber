@@ -105,6 +105,7 @@ class LayerSpec : public LayerBase {
   std::vector<int> xSendDispls_;
   std::vector<int> rRecvCounts_;
   std::vector<int> rRecvDispls_;
+  bool rowsRedSparse_;
 
   // Columns <=> rows
   size_t ySendSize_;
@@ -117,6 +118,7 @@ class LayerSpec : public LayerBase {
   std::vector<int> xRecvDispls_;
   std::vector<int> ySendIndex_x_;
   std::vector<int> ySendIndex_y_;
+  bool colsRowsSparse_;
 
   // Rows FFT
   size_t nk_;

@@ -48,6 +48,7 @@ class LayerBase : public util::Printable,
     gdata_(gdata),
     comm_(gdata_.comm()),
     myrank_(comm_.rank()),
+    tag_(0),
     myGroup_(myGroup),
     myVars_(myVars),
     nx0_(nx0),
@@ -128,6 +129,7 @@ class LayerBase : public util::Printable,
   // Communicator
   const eckit::mpi::Comm & comm_;
   size_t myrank_;
+  mutable int tag_;
 
   // Group and variables
   std::string myGroup_;
@@ -197,6 +199,7 @@ class LayerBase : public util::Printable,
   std::vector<std::array<double, 2>> verWeights_;
   std::vector<size_t> verStencilSize_;
   std::vector<size_t> verIndex_;
+  bool interpSparse_;
 
  private:
   // Parallelization mode

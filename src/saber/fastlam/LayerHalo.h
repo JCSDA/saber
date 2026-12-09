@@ -85,7 +85,7 @@ class LayerHalo : public LayerBase {
     double S_;
   };
 
-  // Rows <=> reduced grid
+  // Rows
   size_t xcSize_;
   std::vector<Convolution> xcOperations_;
   size_t xcRecvSize_;
@@ -95,8 +95,9 @@ class LayerHalo : public LayerBase {
   std::vector<int> xcSendCounts_;
   std::vector<int> xcSendDispls_;
   std::vector<int> xcSendMapping_;
+  bool rowsSparse_;
 
-  // Columns <=> rows
+  // Columns
   size_t ycSize_;
   std::vector<Convolution> ycOperations_;
   size_t ycRecvSize_;
@@ -106,6 +107,7 @@ class LayerHalo : public LayerBase {
   std::vector<int> ycSendCounts_;
   std::vector<int> ycSendDispls_;
   std::vector<int> ycSendMapping_;
+  bool colsSparse_;
 };
 
 // -----------------------------------------------------------------------------

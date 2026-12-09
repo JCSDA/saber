@@ -14,6 +14,7 @@
 
 #include "eckit/utils/MD5.h"
 
+#include "oops/mpi/Redistribute.h"
 #include "oops/util/Logger.h"
 #include "oops/util/missingValues.h"
 
@@ -106,6 +107,9 @@ void LayerHalo::setupParallelization() {
     xcSendCounts_.push_back(xcRecvCountsGlb_[jt*comm_.size()+myrank_]);
   }
 
+  // Check sparsity
+  rowsSparse_ = (oops::mpi::sparsity(comm_, xcSendCounts_) >= params_.sparseThreshold.value());
+
   // Buffer size
   xcSendSize_ = 0;
   for (const auto & n : xcSendCounts_) xcSendSize_ += n;
@@ -127,9 +131,10 @@ void LayerHalo::setupParallelization() {
     xcRecvMapping[jr] = jro;
     ++xcRecvOffset[jt];
   }
-  std::vector<int> xcSendPointsList(xcSendSize_, 0);
-  comm_.allToAllv(xcRecvPointsListOrdered.data(), xcRecvCounts_.data(), xcRecvDispls_.data(),
-    xcSendPointsList.data(), xcSendCounts_.data(), xcSendDispls_.data());
+  std::vector<int> xcSendPointsList = oops::mpi::redistribute(comm_, xcRecvPointsListOrdered,
+    xcRecvCounts_, xcSendCounts_, 1, rowsSparse_, tag_);
+  ASSERT(xcSendPointsList.size() == xcSendSize_);
+  ++tag_;
 
   // Mapping for sent points
   xcSendMapping_.resize(xcSendSize_);
@@ -223,6 +228,9 @@ void LayerHalo::setupParallelization() {
     ycSendCounts_.push_back(ycRecvCountsGlb_[jt*comm_.size()+myrank_]);
   }
 
+  // Check sparsity
+  colsSparse_ = (oops::mpi::sparsity(comm_, ycSendCounts_) >= params_.sparseThreshold.value());
+
   // Buffer size
   ycSendSize_ = 0;
   for (const auto & n : ycSendCounts_) ycSendSize_ += n;
@@ -244,9 +252,10 @@ void LayerHalo::setupParallelization() {
     ycRecvMapping[jr] = jro;
     ++ycRecvOffset[jt];
   }
-  std::vector<int> ycSendPointsList(ycSendSize_, 0);
-  comm_.allToAllv(ycRecvPointsListOrdered.data(), ycRecvCounts_.data(), ycRecvDispls_.data(),
-    ycSendPointsList.data(), ycSendCounts_.data(), ycSendDispls_.data());
+  std::vector<int> ycSendPointsList = oops::mpi::redistribute(comm_, ycRecvPointsListOrdered,
+    ycRecvCounts_, ycSendCounts_, 1, colsSparse_, tag_);
+  ASSERT(ycSendPointsList.size() == ycSendSize_);
+  ++tag_;
 
   // Mapping for received points
   ycSendMapping_.resize(ycSendSize_);
@@ -479,18 +488,6 @@ void LayerHalo::print(std::ostream & os) const {
 void LayerHalo::rowsConvolutionTL(atlas::Field & field) const {
   oops::Log::trace() << classname() << "::rowsConvolutionTL starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> xcSendCounts3D(comm_.size());
-  std::vector<int> xcSendDispls3D(comm_.size());
-  std::vector<int> xcRecvCounts3D(comm_.size());
-  std::vector<int> xcRecvDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    xcSendCounts3D[jt] = xcSendCounts_[jt]*nz_;
-    xcSendDispls3D[jt] = xcSendDispls_[jt]*nz_;
-    xcRecvCounts3D[jt] = xcRecvCounts_[jt]*nz_;
-    xcRecvDispls3D[jt] = xcRecvDispls_[jt]*nz_;
-  }
-
   // Serialize
   auto view = atlas::array::make_view<double, 2>(field);
   std::vector<double> xcSendVec(xcSendSize_*nz_);
@@ -502,9 +499,10 @@ void LayerHalo::rowsConvolutionTL(atlas::Field & field) const {
   }
 
   // Communication
-  std::vector<double> xcRecvVec(xcSize_*nz_);
-  comm_.allToAllv(xcSendVec.data(), xcSendCounts3D.data(), xcSendDispls3D.data(),
-    xcRecvVec.data(), xcRecvCounts3D.data(), xcRecvDispls3D.data());
+  std::vector<double> xcRecvVec = oops::mpi::redistribute(comm_, xcSendVec, xcSendCounts_,
+    xcRecvCounts_, nz_, rowsSparse_, tag_);
+  ASSERT(xcRecvVec.size() == xcSize_*nz_);
+  ++tag_;
 
   // Convolution
   view.assign(0.0);
@@ -522,18 +520,6 @@ void LayerHalo::rowsConvolutionTL(atlas::Field & field) const {
 void LayerHalo::rowsConvolutionAD(atlas::Field & field) const {
   oops::Log::trace() << classname() << "::rowsConvolutionAD starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> xcSendCounts3D(comm_.size());
-  std::vector<int> xcSendDispls3D(comm_.size());
-  std::vector<int> xcRecvCounts3D(comm_.size());
-  std::vector<int> xcRecvDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    xcSendCounts3D[jt] = xcSendCounts_[jt]*nz_;
-    xcSendDispls3D[jt] = xcSendDispls_[jt]*nz_;
-    xcRecvCounts3D[jt] = xcRecvCounts_[jt]*nz_;
-    xcRecvDispls3D[jt] = xcRecvDispls_[jt]*nz_;
-  }
-
   // Convolution
   auto view = atlas::array::make_view<double, 2>(field);
   std::vector<double> xcRecvVec(xcSize_*nz_, 0.0);
@@ -544,9 +530,10 @@ void LayerHalo::rowsConvolutionAD(atlas::Field & field) const {
   }
 
   // Communication
-  std::vector<double> xcSendVec(xcSendSize_*nz_);
-  comm_.allToAllv(xcRecvVec.data(), xcRecvCounts3D.data(), xcRecvDispls3D.data(),
-    xcSendVec.data(), xcSendCounts3D.data(), xcSendDispls3D.data());
+  std::vector<double> xcSendVec = oops::mpi::redistribute(comm_, xcRecvVec, xcRecvCounts_,
+    xcSendCounts_, nz_, rowsSparse_, tag_);
+  ASSERT(xcSendVec.size() == xcSendSize_*nz_);
+  ++tag_;
 
   // Deserialize
   view.assign(0.0);
@@ -592,18 +579,6 @@ void LayerHalo::rowsNormalization(atlas::Field & field) const {
 void LayerHalo::colsConvolutionTL(atlas::Field & field) const {
   oops::Log::trace() << classname() << "::colsConvolutionTL starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> ycSendCounts3D(comm_.size());
-  std::vector<int> ycSendDispls3D(comm_.size());
-  std::vector<int> ycRecvCounts3D(comm_.size());
-  std::vector<int> ycRecvDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    ycSendCounts3D[jt] = ycSendCounts_[jt]*nz_;
-    ycSendDispls3D[jt] = ycSendDispls_[jt]*nz_;
-    ycRecvCounts3D[jt] = ycRecvCounts_[jt]*nz_;
-    ycRecvDispls3D[jt] = ycRecvDispls_[jt]*nz_;
-  }
-
   // Serialize
   auto view = atlas::array::make_view<double, 2>(field);
   std::vector<double> ycSendVec(ycSendSize_*nz_);
@@ -615,9 +590,10 @@ void LayerHalo::colsConvolutionTL(atlas::Field & field) const {
   }
 
   // Communication
-  std::vector<double> ycRecvVec(ycSize_*nz_);
-  comm_.allToAllv(ycSendVec.data(), ycSendCounts3D.data(), ycSendDispls3D.data(),
-    ycRecvVec.data(), ycRecvCounts3D.data(), ycRecvDispls3D.data());
+  std::vector<double> ycRecvVec = oops::mpi::redistribute(comm_, ycSendVec, ycSendCounts_,
+    ycRecvCounts_, nz_, colsSparse_, tag_);
+  ASSERT(ycRecvVec.size() == ycSize_*nz_);
+  ++tag_;
 
   // Convolution
   view.assign(0.0);
@@ -635,18 +611,6 @@ void LayerHalo::colsConvolutionTL(atlas::Field & field) const {
 void LayerHalo::colsConvolutionAD(atlas::Field & field) const {
   oops::Log::trace() << classname() << "::colsConvolutionAD starting" << std::endl;
 
-  // Scale counts and displs for all levels
-  std::vector<int> ycSendCounts3D(comm_.size());
-  std::vector<int> ycSendDispls3D(comm_.size());
-  std::vector<int> ycRecvCounts3D(comm_.size());
-  std::vector<int> ycRecvDispls3D(comm_.size());
-  for (size_t jt = 0; jt < comm_.size(); ++jt) {
-    ycSendCounts3D[jt] = ycSendCounts_[jt]*nz_;
-    ycSendDispls3D[jt] = ycSendDispls_[jt]*nz_;
-    ycRecvCounts3D[jt] = ycRecvCounts_[jt]*nz_;
-    ycRecvDispls3D[jt] = ycRecvDispls_[jt]*nz_;
-  }
-
   // Convolution
   auto view = atlas::array::make_view<double, 2>(field);
   std::vector<double> ycRecvVec(ycSize_*nz_, 0.0);
@@ -657,10 +621,10 @@ void LayerHalo::colsConvolutionAD(atlas::Field & field) const {
   }
 
   // Communication
-  std::vector<double> ycSendVec(ycSendSize_*nz_);
-  comm_.allToAllv(ycRecvVec.data(), ycRecvCounts3D.data(), ycRecvDispls3D.data(),
-    ycSendVec.data(), ycSendCounts3D.data(), ycSendDispls3D.data());
-
+  std::vector<double> ycSendVec = oops::mpi::redistribute(comm_, ycRecvVec, ycRecvCounts_,
+    ycSendCounts_, nz_, colsSparse_, tag_);
+  ASSERT(ycSendVec.size() == ycSendSize_*nz_);
+  ++tag_;
 
   // Deserialize
   view.assign(0.0);

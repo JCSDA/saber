@@ -139,6 +139,10 @@ class FastLAMParametersBase : public oops::Parameters {
   // Specific off-diagonal weights for the duplicated and weighted strategy
   oops::Parameter<std::vector<SpecWgtParameters>> specWeights{"specific off-diagonal weights", {},
     this};
+
+  // The default value used below is arbitrary and could be updated as performance
+  // knowledge is gained.
+  oops::Parameter<double> sparseThreshold{"sparse communication threshold", 0.5, this};
 };
 
 // -----------------------------------------------------------------------------

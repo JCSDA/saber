@@ -18,6 +18,7 @@
 #include "atlas/util/Point.h"
 
 #include "oops/generic/gc99.h"
+#include "oops/mpi/Redistribute.h"
 #include "oops/util/Logger.h"
 #include "oops/util/missingValues.h"
 #include "oops/util/Random.h"
@@ -447,6 +448,9 @@ void LayerBase::setupInterpolation() {
       rSendCounts_.push_back(mRecvCountsGlb_[jt*comm_.size()+myrank_]);
     }
 
+    // Check sparsity
+    interpSparse_ = (oops::mpi::sparsity(comm_, rSendCounts_) >= params_.sparseThreshold.value());
+
     // Buffer size
     rSendSize_ = 0;
     for (const auto & n : rSendCounts_) rSendSize_ += n;
@@ -466,9 +470,10 @@ void LayerBase::setupInterpolation() {
       mRecvPointsListOrdered[jro] = mRecvPointsList[jr];
       ++mRecvOffset[jt];
     }
-    std::vector<int> rSentPointsList(rSendSize_);
-    comm_.allToAllv(mRecvPointsListOrdered.data(), mRecvCounts_.data(), mRecvDispls_.data(),
-      rSentPointsList.data(), rSendCounts_.data(), rSendDispls_.data());
+    std::vector<int> rSentPointsList = oops::mpi::redistribute(comm_, mRecvPointsListOrdered,
+      mRecvCounts_, rSendCounts_, 1, interpSparse_, tag_);
+    ASSERT(rSentPointsList.size() == rSendSize_);
+    ++tag_;
 
     // Sort indices
     std::vector<size_t> gij;
@@ -1313,18 +1318,6 @@ void LayerBase::interpolationTL(const atlas::Field & redField,
       }
     }
   } else {
-    // Scale counts and displs for all levels
-    std::vector<int> rSendCounts3D(comm_.size());
-    std::vector<int> rSendDispls3D(comm_.size());
-    std::vector<int> mRecvCounts3D(comm_.size());
-    std::vector<int> mRecvDispls3D(comm_.size());
-    for (size_t jt = 0; jt < comm_.size(); ++jt) {
-      rSendCounts3D[jt] = rSendCounts_[jt]*nz_;
-      rSendDispls3D[jt] = rSendDispls_[jt]*nz_;
-      mRecvCounts3D[jt] = mRecvCounts_[jt]*nz_;
-      mRecvDispls3D[jt] = mRecvDispls_[jt]*nz_;
-    }
-
     // Serialize
     std::vector<double> rSendVec(rSendSize_*nz_);
     for (size_t js = 0; js < rSendSize_; ++js) {
@@ -1335,9 +1328,10 @@ void LayerBase::interpolationTL(const atlas::Field & redField,
     }
 
     // Communication
-    std::vector<double> mRecvVec(mRecvSize_*nz_);
-    comm_.allToAllv(rSendVec.data(), rSendCounts3D.data(), rSendDispls3D.data(),
-      mRecvVec.data(), mRecvCounts3D.data(), mRecvDispls3D.data());
+    std::vector<double> mRecvVec = oops::mpi::redistribute(comm_, rSendVec,
+      rSendCounts_, mRecvCounts_, nz_, interpSparse_, tag_);
+    ASSERT(mRecvVec.size() == mRecvSize_*nz_);
+    ++tag_;
 
     // Interpolation
     for (size_t jnode0 = 0; jnode0 < mSize_; ++jnode0) {
@@ -1382,18 +1376,6 @@ void LayerBase::interpolationAD(const atlas::Field & modelField,
       }
     }
   } else {
-    // Scale counts and displs for all levels
-    std::vector<int> rSendCounts3D(comm_.size());
-    std::vector<int> rSendDispls3D(comm_.size());
-    std::vector<int> mRecvCounts3D(comm_.size());
-    std::vector<int> mRecvDispls3D(comm_.size());
-    for (size_t jt = 0; jt < comm_.size(); ++jt) {
-      rSendCounts3D[jt] = rSendCounts_[jt]*nz_;
-      rSendDispls3D[jt] = rSendDispls_[jt]*nz_;
-      mRecvCounts3D[jt] = mRecvCounts_[jt]*nz_;
-      mRecvDispls3D[jt] = mRecvDispls_[jt]*nz_;
-    }
-
     // Interpolation adjoint
     std::vector<double> mRecvVec(mRecvSize_*nz_, 0.0);
     for (size_t jnode0 = 0; jnode0 < mSize_; ++jnode0) {
@@ -1409,9 +1391,10 @@ void LayerBase::interpolationAD(const atlas::Field & modelField,
     }
 
     // Communication
-    std::vector<double> rSendVec(rSendSize_*nz_);
-    comm_.allToAllv(mRecvVec.data(), mRecvCounts3D.data(), mRecvDispls3D.data(),
-      rSendVec.data(), rSendCounts3D.data(), rSendDispls3D.data());
+    std::vector<double> rSendVec = oops::mpi::redistribute(comm_, mRecvVec,
+      mRecvCounts_, rSendCounts_, nz_, interpSparse_, tag_);
+    ASSERT(rSendVec.size() == rSendSize_*nz_);
+    ++tag_;
 
     // Deserialize
     for (size_t js = 0; js < rSendSize_; ++js) {
