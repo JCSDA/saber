@@ -9,7 +9,7 @@
 
 cmake_minimum_required( VERSION 3.12 )
 
-project( saber VERSION 1.13.0 LANGUAGES CXX Fortran )
+project( saber VERSION 1.14.0 LANGUAGES CXX Fortran )
 
 option(OPENMP "Build saber with OpenMP support" ON)
 
@@ -85,8 +85,8 @@ else()
 endif()
 
 # Required
-find_package( oops 1.13.0 REQUIRED )
-find_package( vader 1.10.0 REQUIRED )
+find_package( oops 1.14.0 REQUIRED )
+find_package( vader 1.11.0 REQUIRED )
 
 # Optionals
 find_package( ECTRANS 1.6.0 COMPONENTS transi double QUIET ) # TODO(Benjamin): update tag once the ectrans PR is merged and a new tag is created
@@ -213,7 +213,7 @@ endif()
 
 if( BUILD_TESTING )
     # Test data
-    find_package( jedi-model-data 1.0.0 QUIET )
+    find_package( jedi-model-data 1.1.0 QUIET )
 
     # If test data repo found build the tests
     if( jedi-model-data_FOUND )
