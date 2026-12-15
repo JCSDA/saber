@@ -106,7 +106,7 @@ if( ENABLE_TORCH )
     # Find Python3 for venv creation
     if( NOT Python3_EXECUTABLE )
         find_package( Python3 COMPONENTS Interpreter REQUIRED )
-     endif()
+    endif()
 
     # Create virtual environment only during CMake configuration
     set( VENV_PYTHON ${VENV_DIR}/bin/python )
@@ -120,23 +120,31 @@ if( ENABLE_TORCH )
         if( NOT VENV_RESULT EQUAL 0 )
             message( FATAL_ERROR "Failed to create virtual environment" )
         endif()
-
-        execute_process(
-            COMMAND ${VENV_DIR}/bin/pip install torch
-            RESULT_VARIABLE PIP_RESULT
-        )
-        if( NOT PIP_RESULT EQUAL 0 )
-            message( FATAL_ERROR "Failed to install PyTorch in virtual environment" )
-        endif()
     endif()
 
     if( DEFINED Torch_ROOT AND NOT Torch_ROOT STREQUAL "")
         # Torch root defined by the user at configure time
         message( STATUS "Torch root defined by user: " ${Torch_ROOT} )
     else()
+        # Installing torch
+        message( STATUS "Installing torch 2.12.1..." )
+        execute_process(
+            COMMAND ${VENV_DIR}/bin/pip install torch==2.12.1
+            RESULT_VARIABLE PIP_RESULT
+            OUTPUT_VARIABLE PIP_OUTPUT
+        )
+        if( NOT PIP_RESULT EQUAL 0 )
+            message( STATUS "Torch installation output: " ${PIP_OUTPUT} )
+            message( FATAL_ERROR "Failed to install torch in virtual environment" )
+        endif()
+
         # Find Python version to define Torch root directory
-        file( READ_SYMLINK ${VENV_PYTHON} PYTHON_VERSION )
-        set( Torch_ROOT ${VENV_DIR}/lib/${PYTHON_VERSION}/site-packages/torch )
+        execute_process(
+            COMMAND ${VENV_PYTHON} -c "import sys\nprint(str(sys.version_info.major) + \".\" + str(sys.version_info.minor))"
+            OUTPUT_VARIABLE PYTHON_VERSION
+        )
+        string( STRIP ${PYTHON_VERSION} PYTHON_VERSION )
+        set( Torch_ROOT ${VENV_DIR}/lib/python${PYTHON_VERSION}/site-packages/torch )
         message( STATUS "Torch root in the virtual environment: " ${Torch_ROOT} )
     endif()
 

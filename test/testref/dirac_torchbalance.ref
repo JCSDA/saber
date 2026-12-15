@@ -3,7 +3,7 @@ Input Dirac increment:
   Geometry: CS-LFR-15 [1350]
   Fields:
   - sea_water_potential_temperature (4 levels):
-    + min    = 0.0000000000000000e+00
+    + min close to zero
     + max    = 1.0000000000000000e+00
     + mean   = 1.8518518518518518e-04
     + stddev = 1.3608276348794180e-02
@@ -11,12 +11,12 @@ Input Dirac increment:
     + min    = 0.0000000000000000e+00
     + max    = 0.0000000000000000e+00
   - air_temperature (4 levels):
-    + min    = 0.0000000000000000e+00
+    + min close to zero
     + max    = 1.0000000000000000e+00
     + mean   = 1.8518518518518518e-04
     + stddev = 1.3608276348794180e-02
   - water_vapor_mixing_ratio_wrt_moist_air (4 levels):
-    + min    = 0.0000000000000000e+00
+    + min close to zero
     + max    = 1.0000000000000000e+00
     + mean   = 1.8518518518518518e-04
     + stddev = 1.3608276348794180e-02
@@ -27,22 +27,22 @@ Covariance(SABER) * Increment:
   Geometry: CS-LFR-15 [1350]
   Fields:
   - sea_water_potential_temperature (4 levels):
-    + min    = 0.0000000000000000e+00
+    + min close to zero
     + max    = 1.1700000050663948e+00
     + mean   = 2.1666666760488792e-04
     + stddev = 1.5921683397033370e-02
   - sea_water_salinity (4 levels):
-    + min    = 0.0000000000000000e+00
+    + min close to zero
     + max    = 5.0000000000000000e-01
     + mean   = 9.2592592592592588e-05
     + stddev = 6.8041381743970900e-03
   - air_temperature (4 levels):
-    + min    = 0.0000000000000000e+00
+    + min close to zero
     + max    = 1.0000000000000000e+00
     + mean   = 3.1851852194026662e-04
     + stddev = 1.6767104647149141e-02
   - water_vapor_mixing_ratio_wrt_moist_air (4 levels):
-    + min    = 0.0000000000000000e+00
+    + min close to zero
     + max    = 1.0000000000000000e+00
     + mean   = 2.0370370397965114e-04
     + stddev = 1.3675897671130468e-02
