@@ -95,10 +95,8 @@ void ResidualFields::multiply(oops::FieldSet3D & fset) const {
   // consistency between writing and reading.
   filepath << params_.inputPath.value() << "/"
            << params_.multiplyFileName.value() << "_" << count_multiply_++;
-  const std::string filepathnc = filepath.str() + ".nc";
   eckit::LocalConfiguration conf;
   conf.set("filepath", filepath.str());
-  conf.set("filename", filepathnc);
 
   oops::Variables readVars;
   for (auto fldvarname : params_.fieldNames.value()) {

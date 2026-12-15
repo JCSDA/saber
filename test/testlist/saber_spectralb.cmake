@@ -780,7 +780,7 @@ if(ATLAS_TEST_46_OR_GREATER)
                   DEPENDS saber_quench_error_covariance_toolbox.x )
 
   saber_add_test( TARGET saber_randomization_sqrtspectralb_ens_ctrlvars_with_smv_1-1
-                  MPI 1git
+                  MPI 1
                   OMP 1
                   COMMAND ${CMAKE_BINARY_DIR}/bin/saber_quench_error_covariance_toolbox.x
                   ARGS testinput/randomization_sqrtspectralb_ens_ctrlvars_with_smv.yaml

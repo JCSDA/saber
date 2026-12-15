@@ -102,27 +102,26 @@ void WriteFields::writeToFile(const oops::FieldSet3D & fset,
   std::stringstream filepath;
   filepath << params_.outputPath.value() << "/"
            << description << "_" << count++;
-  const std::string filepathnc = filepath.str() + ".nc";
 
   if (params_.saveNetCDFFile) {
     eckit::LocalConfiguration conf;
     conf.set("filepath", filepath.str());
-    conf.set("filename", filepathnc);
 
     // todo: replace the use of `stat` with `std::filesystem::exists`
     // when compilers have been upgraded.
     struct stat buffer;
-    if (stat(filepathnc.c_str(), &buffer) == 0) {
-      oops::Log::warning() << "File " << filepathnc << " already exists. Overwriting." << std::endl;
+    if (stat(filepath.str().c_str(), &buffer) == 0) {
+      oops::Log::warning() << "File " << filepath.str() << " already exists. Overwriting."
+        << std::endl;
     }
 
     params_.saveParallelIONetCDFFile ? fsetWrite.write(conf, *io_) : fsetWrite.write(conf);
 
     // Output filename to info stream.
-    oops::Log::info() << "Wrote file " << filepathnc << std::endl;
+    oops::Log::info() << "Wrote file " << filepath.str() << std::endl;
   } else {
     // Output filename to info stream.
-    oops::Log::info() << "Did NOT write file " << filepathnc << std::endl;
+    oops::Log::info() << "Did NOT write file " << filepath.str() << std::endl;
   }
 
   if (params_.saveGMSHFile) {
