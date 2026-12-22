@@ -23,6 +23,7 @@ LinearVariableChangeParameters.h
 ModelData.h
 State.cc
 State.h
+Traits.cc
 VariableChange.h
 VariableChange.cc
 

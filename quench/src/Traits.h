@@ -11,7 +11,6 @@
 #include <string>
 
 #include "oops/generic/AtlasInterpolator.h"
-#include "src/Covariance.h"
 #include "src/Geometry.h"
 #include "src/Increment.h"
 #include "src/LinearVariableChange.h"
@@ -28,31 +27,29 @@ namespace quench {
 struct Traits {
   static std::string name()
     {return "quench";}
-  static std::string nameCovar()
-    {return "quenchCovariance";}
 
-  typedef quench::Covariance           Covariance;
   typedef quench::Geometry             Geometry;
   typedef quench::Increment            Increment;
   typedef quench::LinearVariableChange LinearVariableChange;
   typedef quench::ModelData            ModelData;
   typedef quench::State                State;
   typedef quench::VariableChange       VariableChange;
+
+  static void registerCovariances();
 };
 
 struct Traits2 {
   static std::string name()
     {return "quench2";}
-  static std::string nameCovar()
-    {return "quenchCovariance2";}
 
-  typedef quench::Covariance           Covariance;
   typedef quench::Geometry             Geometry;
   typedef quench::Increment            Increment;
   typedef quench::LinearVariableChange LinearVariableChange;
   typedef quench::ModelData            ModelData;
   typedef quench::State                State;
   typedef quench::VariableChange       VariableChange;
+
+  static void registerCovariances();
 };
 
 }  // namespace quench
