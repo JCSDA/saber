@@ -52,7 +52,7 @@ class DiffusionParameters : public saber::BlockParametersBase {
   class Calibration : public oops::Parameters {
     OOPS_CONCRETE_PARAMETERS(Calibration, oops::Parameters)
    public:
-    oops::RequiredParameter<int> normalizationIterations {"normalization.iterations", this};
+    oops::RequiredParameter<eckit::LocalConfiguration> normalization {"normalization", this};
     oops::RequiredParameter<std::vector<Group> > groups {"groups", this};
   };
 

@@ -9,6 +9,11 @@
 
 #include <algorithm>
 #include <limits>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "eckit/exception/Exceptions.h"
 
 #include "oops/util/FieldSetHelpers.h"
 #include "oops/util/FieldSetOperations.h"
@@ -58,44 +63,58 @@ class FieldStats {
 std::ostream &operator<< (std::ostream &os, const FieldStats &fs) {fs.print(os); return os;}
 
 // --------------------------------------------------------------------------------
-/// Parse the vertical numerical scheme from the "vertical:" block of YAML and
-/// apply it (plus the precomputed scales) to a Diffusion instance. The YAML keys
-/// are optional; defaults preserve the pre-existing explicit-scheme behavior:
+/// Builds the oops::Diffusion configuration from the "horizontal:" and "vertical:" blocks.
+/// A block's `scheme:` sub-block is passed to oops::Diffusion unchanged (keys on the oops
+/// Diffusion page of jedi-docs). A block without one falls back to its flat `method` and
+/// `iterations` keys (backward compatibility); with neither, that direction is explicit.
+/// The other keys of the blocks are saber's and are not passed. For example:
+///    horizontal:
+///      fixed value: 300.0e3
+///      scheme:
+///        method: explicit
 ///    vertical:
-///      method: explicit | implicit    # default "explicit"
-///      iterations: 4                  # only used when method: implicit, must be even
+///      fixed value: 5
+///      scheme:
+///        method: implicit
+///        iterations: 4
+/// gives the oops::Diffusion configuration
+///    horizontal: {method: explicit}
+///    vertical: {method: implicit, iterations: 4}
 ///
 /// The input length scale is interpreted as the Daley length scale of the
 /// output kernel. createScales() applies the optional GC-half-width to Daley
 /// length conversion (1/3.67) beforehand when "as gaussian: false" (the
 /// default), so this routine can be shape-agnostic.
-void configureDiffusion(oops::Diffusion & diffusion,
-                        const atlas::FieldSet & scales,
-                        const oops::OptionalParameter<eckit::LocalConfiguration> & vtConf) {
-  std::string methodStr = "explicit";
-  int implicitIterations = 4;
-  if (vtConf.value() != boost::none) {
-    methodStr = (*vtConf.value()).getString("method", "explicit");
-    implicitIterations = (*vtConf.value()).getInt("iterations", 4);
+eckit::LocalConfiguration diffusionConfig(
+    const oops::OptionalParameter<eckit::LocalConfiguration> & hzConf,
+    const oops::OptionalParameter<eckit::LocalConfiguration> & vtConf) {
+  eckit::LocalConfiguration config;
+  for (const auto & [name, conf] : {std::make_pair("horizontal", &hzConf),
+                                    std::make_pair("vertical", &vtConf)}) {
+    if (conf->value() == boost::none) continue;
+    const eckit::LocalConfiguration & block = *conf->value();
+    eckit::LocalConfiguration section;
+    if (block.has("scheme")) {
+      if (block.has("method") || block.has("iterations")) {
+        throw eckit::BadParameter(std::string("saber::Diffusion: the ") + name + " block gives"
+                                  " `scheme` and the flat `method` / `iterations`; use `scheme`",
+                                  Here());
+      }
+      section = block.getSubConfiguration("scheme");
+    } else {
+      // The flat keys are here for backward compatibility with the existing yamls.
+      // TODO(Travis) drop them once the yamls use `scheme`.
+      for (const std::string key : {"method", "iterations"}) {
+        // copied as a sub-configuration, so any value type
+        if (block.has(key)) section.set(key, block.getSubConfiguration(key));
+      }
+    }
+    if (!section.keys().empty()) {
+      oops::Log::info() << "  " << name << " scheme: " << section << std::endl;
+      config.set(name, section);
+    }
   }
-
-  if (methodStr == "explicit") {
-    diffusion.setParameters(scales);
-  } else if (methodStr == "implicit") {
-    if (implicitIterations <= 0 || implicitIterations % 2 != 0)
-      throw eckit::Exception("saber::Diffusion: vertical \"iterations\" must be a positive"
-                             " even integer, got: " + std::to_string(implicitIterations));
-    oops::Log::info() << "  vertical method: implicit (iterations: "
-                      << implicitIterations
-                      << ", length scale interpreted as Daley length)"
-                      << std::endl;
-    diffusion.setParameters(scales,
-                            oops::Diffusion::VerticalMethod::Implicit,
-                            implicitIterations);
-  } else {
-    throw eckit::Exception("saber::Diffusion: vertical \"method\" must be"
-                           " \"explicit\" or \"implicit\", got: " + methodStr);
-  }
+  return config;
 }
 
 // --------------------------------------------------------------------------------
@@ -169,50 +188,6 @@ void createScales(const oops::GeometryData & geom,
   scales.add(localScales);
 }
 
-// ----------------------------------------------------------------------------------
-// helper function to apply the sqrt of normalization
-
-void applyNormSqrt(const atlas::FunctionSpace & fs,
-                   const Group & group,
-                   atlas::Field & field) {
-  // This code assumes
-  // 1) the number of levels of hzNorm is greater than or equal to the number of
-  //    levels in field. OR:
-  // 2) hzNorm is 2D, in which case the same norm is applied to each level of field
-
-  field.haloExchange();
-  auto view = atlas::array::make_view<double, 2>(field);
-
-  // horizontal normalization
-  if (group.normalization.has("hzNorm")) {
-    const atlas::Field & normHz = group.normalization["hzNorm"];
-    ASSERT(normHz.shape(0) == field.shape(0));
-    ASSERT(normHz.shape(1) == 1 || normHz.shape(1) >= field.shape(1));
-
-    const auto & v_normHz = atlas::array::make_view<double, 2>(normHz);
-    for (atlas::idx_t i = 0; i < fs.size(); i++) {
-      for (atlas::idx_t lvl = 0; lvl < field.shape(1); lvl++) {
-        const atlas::idx_t normLvl = std::min(normHz.shape(1)-1, lvl);
-        view(i, lvl) *= v_normHz(i, normLvl);
-      }
-    }
-  }
-
-  // vertical normalization
-  if (group.normalization.has("vtNorm") && field.shape(1) > 1) {
-    const atlas::Field &vtNorm = group.normalization["vtNorm"];
-    ASSERT(vtNorm.shape(0) == field.shape(0));
-    ASSERT(vtNorm.shape(1) == field.shape(1));
-
-    const auto & v_normVt = atlas::array::make_view<double, 2>(vtNorm);
-    for (atlas::idx_t i = 0; i < fs.size(); i++) {
-      for (atlas::idx_t lvl = 0; lvl < field.shape(1); lvl++) {
-        view(i, lvl) *= v_normVt(i, lvl);
-      }
-    }
-  }
-}
-
 // --------------------------------------------------------------------------------------
 
 void addConf(const oops::OptionalParameter<eckit::LocalConfiguration> & conf,
@@ -246,7 +221,6 @@ void randomize(const oops::GeometryData & geom,
 
       // apply diffusion square root, then normalization.
       group.diffusion->multiplySqrt(rand);
-      applyNormSqrt(geom.functionSpace(), group, rand[var]);
     }
   }
 }
@@ -312,11 +286,8 @@ void multiply(const oops::GeometryData & geom,
         }
         fset.add(common);
 
-        // do diffusion
-        applyNormSqrt(fs, group, common);
-        group.diffusion->multiplySqrtAD(fset);
-        group.diffusion->multiplySqrt(fset);
-        applyNormSqrt(fs, group, common);
+        // apply the normalized diffusion, symmetric (oops::NormalizedDiffusion::multiply)
+        group.diffusion->multiply(fset);
 
         // put vertical levels back to source
         for (atlas::idx_t i = 0; i < fs.size(); i++) {
@@ -326,10 +297,7 @@ void multiply(const oops::GeometryData & geom,
         }
       } else {
         fset.add(field);
-        applyNormSqrt(fs, group, field);
-        group.diffusion->multiplySqrtAD(fset);
-        group.diffusion->multiplySqrt(fset);
-        applyNormSqrt(fs, group, field);
+        group.diffusion->multiply(fset);
       }
     }
 
@@ -369,7 +337,9 @@ void filter(const std::vector<Group> & groups,
     for (auto & field : fieldSubset) {
       atlas::FieldSet fset;
       fset.add(field);
-      group.diffusion->multiply(fset);
+      // note: we call filter because we do NOT want symmetric multiply and we
+      // do NOT want normalization applied here
+      group.diffusion->filter(fset);
     }
     // end of group loop
   }
@@ -385,7 +355,6 @@ void read(const oops::GeometryData & geom,
     << " saber::Diffusion read\n"
     << "----------------------------------------------------------------------------------\n";
 
-  const atlas::FunctionSpace & fs = geom.functionSpace();
   const DiffusionParameters::Read & readParams = *params.read.value();
   const std::vector<DiffusionParameters::Group> & paramGroups = readParams.groups.value();
 
@@ -399,7 +368,6 @@ void read(const oops::GeometryData & geom,
     oops::Log::info() << "\ngroup " << groupCount++ << " of " << paramGroups.size() <<std::endl;
 
     Group & group = groups.emplace_back();
-    group.diffusion.reset(new oops::Diffusion(geom, oops::Diffusion::calculateDerivedGeom(geom)));
 
     // sanity check on input config
     if (groupConf.vertical.value() == boost::none && groupConf.horizontal.value() == boost::none) {
@@ -423,67 +391,25 @@ void read(const oops::GeometryData & geom,
     //
     // TODO(Travis) I really should be reading in the diffusion constants and number of
     // iterations, instead of the scales. Need to change oops::Diffusion for that
-    // TODO(Travis) I don't like having to specify the number of levels when doing a read.
-    // modify util::readFieldSet to not need this?
-    atlas::FieldSet diffusionParams;
+    eckit::LocalConfiguration files;
     if (groupConf.horizontal.value() != boost::none) {
-      // read in the horizontal parameters
-      oops::Log::info() << "Reading horizontal parameters" << std::endl;
-      const eckit::LocalConfiguration hzConf = *groupConf.horizontal.value();
-
-      const size_t levels = hzConf.getInt("levels", 1);
-      oops::Log::info() << "  levels: " << levels << std::endl;
-
-      atlas::FieldSet hzParams;
-      oops::Log::info() << "  ";
-      util::readFieldSet(geom.comm(), fs,
-        std::vector<size_t>{levels, levels},
-        std::vector<std::string>{"hzScales", "hzNorm"},
-        hzConf,
-        hzParams);
-      hzParams.haloExchange();
-      util::shareFields(hzParams, diffusionParams);
-      group.normalization.add(hzParams["hzNorm"]);
-
-      oops::Log::info() << "  hzScales:  " << FieldStats(hzParams["hzScales"], geom.comm())
-                        << std::endl;
-      oops::Log::info() << "  hzNorm:    " << FieldStats(hzParams["hzNorm"], geom.comm())
-                        << std::endl;
+      files.set("horizontal", *groupConf.horizontal.value());
     }
-
     if (groupConf.vertical.value() != boost::none) {
-      // read in the vertical parameters
-      oops::Log::info() << "Reading vertical parameters" << std::endl;
       const eckit::LocalConfiguration vtConf = *groupConf.vertical.value();
-
-      const size_t levels = vtConf.getInt("levels", 1);
-      oops::Log::info() << "  levels: " << levels << std::endl;
-
       std::string verticalStrategy = vtConf.getString("strategy", "normal");
       group.vtDuplicated = (verticalStrategy == "duplicated");
       oops::Log::info() << "  vertical strategy: " << verticalStrategy << std::endl;
-
-      if (!group.vtDuplicated) {
-        atlas::FieldSet vtParams;
-        oops::Log::info() << "  ";
-        util::readFieldSet(geom.comm(), fs,
-          std::vector<size_t>{levels, levels},
-          std::vector<std::string>{"vtScales", "vtNorm"},
-          *groupConf.vertical.value(),
-          vtParams);
-        vtParams.haloExchange();
-        util::shareFields(vtParams, diffusionParams);
-        group.normalization.add(diffusionParams["vtNorm"]);
-
-        oops::Log::info() << "  vtScales:  " << FieldStats(vtParams["vtScales"], geom.comm())
-                          << std::endl;
-        oops::Log::info() << "  vtNorm:    " << FieldStats(vtParams["vtNorm"], geom.comm())
+      if (!group.vtDuplicated) files.set("vertical", vtConf);
+    }
+    group.diffusion = oops::NormalizedDiffusion::read(
+      geom, files, diffusionConfig(groupConf.horizontal, groupConf.vertical));
+    for (const auto & fset : {group.diffusion->scales(), group.diffusion->normalization()}) {
+      for (const auto & field : fset) {
+        oops::Log::info() << "  " << field.name() << ":  " << FieldStats(field, geom.comm())
                           << std::endl;
       }
     }
-
-    // set the diffusion scales (and select vertical scheme if configured)
-    configureDiffusion(*group.diffusion, diffusionParams, groupConf.vertical);
   }
   oops::Log::info()
     << "==================================================================================\n\n";
@@ -532,11 +458,8 @@ void directCalibration(const oops::GeometryData & geom,
     << " saber::Diffusion calibration\n"
     << "----------------------------------------------------------------------------------\n";
 
-  const atlas::FunctionSpace & fs = geom.functionSpace();
-
   // get relevant configuration
   const DiffusionParameters::Calibration & calibrationParams = *params.calibration.value();
-  const int randomizationIterations = calibrationParams.normalizationIterations.value();
   const std::vector<DiffusionParameters::Group> & paramGroups = calibrationParams.groups.value();
 
   // process all of the listed groups
@@ -559,7 +482,6 @@ void directCalibration(const oops::GeometryData & geom,
     // read in or generate the scales
     // ------------------------------------------------------------------------------------
     atlas::FieldSet scales;
-    group.diffusion.reset(new oops::Diffusion(geom, oops::Diffusion::calculateDerivedGeom(geom)));
     // sanity check on input config
     if (groupConf.vertical.value() == boost::none &&
         groupConf.horizontal.value() == boost::none) {
@@ -588,119 +510,14 @@ void directCalibration(const oops::GeometryData & geom,
                         << std::endl;
     }
 
-    // done specifying scales. Pass them to oops::Diffusion
-    // (and select vertical scheme if configured)
-    configureDiffusion(*group.diffusion, scales, groupConf.vertical);
+    // build the normalized diffusion from the scales and the scheme keys
+    group.diffusion = std::make_unique<oops::NormalizedDiffusion>(
+      geom, scales, diffusionConfig(groupConf.horizontal, groupConf.vertical));
 
     // ------------------------------------------------------------------------------------
-    // Calculate horizontal normalization. This is done using a randomization method that
-    // will eventually converge to the true normalization coefficients, given enough
-    // iterations. The process is to 1) create a random field 2) apply the sqrt of
-    // diffusion 3) keep track of the running variance 4) repeat, and when done, the
-    // normalization is a function of this variance.
+    // Calculate the normalization, as configured
     // ------------------------------------------------------------------------------------
-    if (groupConf.horizontal.value() != boost::none) {
-      oops::Log::info() << "Calculating horizontal normalization...\n";
-
-      const size_t levels = scales["hzScales"].shape(1);
-
-      auto normHz = fs.createField<double>(
-        atlas::option::levels(levels) |
-        atlas::option::name("hzNorm"));
-      group.normalization.add(normHz);
-      auto v_normHz = atlas::array::make_view<double, 2>(normHz);
-      v_normHz.assign(1.0);
-
-      // fields that are needed to keep a running variance calculation
-      atlas::Field s = fs.createField<double>(atlas::option::levels(levels));
-      atlas::Field m = fs.createField<double>(atlas::option::levels(levels));
-      auto v_s = atlas::array::make_view<double, 2>(s);
-      auto v_m = atlas::array::make_view<double, 2>(m);
-      v_s.assign(0.0);
-      v_m.assign(0.0);
-
-      // Perform multiple iterations of calculating the variance of the diffusion operator
-      // when random vectors are supplied
-      oops::Log::info() << "  randomization iterations: " << randomizationIterations << std::endl;
-      oops::Log::info() << "  status:  0%"<< std::endl;
-      const int n10pct = std::floor(randomizationIterations/10.0);
-      for (int itr = 1; itr <= randomizationIterations; itr++) {
-        if ( itr % n10pct == 0 ) {
-          oops::Log::info() << "          " << 10*itr/n10pct << "%" << std::endl;
-        }
-
-        // generate random vector
-        atlas::FieldSet rand = util::createRandomFieldSet(geom.comm(), fs,
-          std::vector<size_t>{levels}, std::vector<std::string>{"rand"});
-
-        // apply sqrt of horizontal diffusion
-        group.diffusion->multiplySqrt(rand, oops::Diffusion::Mode::HorizontalOnly);
-
-        // keep track of the stats needed for a running variance calculation
-        // (Welford 1962 algorithm)
-        const auto & v_rand = atlas::array::make_view<double, 2>(rand["rand"]);
-        double new_m;
-        for (atlas::idx_t i = 0; i < fs.size(); i++) {
-          for (size_t lvl = 0; lvl < levels; lvl++) {
-            const double m = v_m(i, lvl);
-            const double f = v_rand(i, lvl);
-            new_m = m + (f - m) / itr;
-            v_s(i, lvl) += (f - m)*(f - new_m);
-            v_m(i, lvl) = new_m;
-          }
-        }
-      }  // done with randomization iterations
-
-      // calculate final normalization coefficients
-      for (atlas::idx_t i = 0; i < fs.size(); i++) {
-        for (size_t lvl = 0; lvl < levels; lvl++) {
-          if (v_s(i, lvl) > 0.0) {
-            v_normHz(i, lvl) = 1.0 / sqrt(v_s(i, lvl) / (randomizationIterations-1));
-          }
-        }
-      }
-    }
-
-    // ------------------------------------------------------------------------------------
-    // Calculate vertical normalization. This is done using a brute force method. A dirac
-    // is created at each level, vertical diffusion is applied, and the normalization is
-    // calculated from that
-    // ------------------------------------------------------------------------------------
-    if (groupConf.vertical.value() != boost::none) {
-      oops::Log::info() << "Calculating vertical normalization...\n";
-      const size_t levels = scales["vtScales"].shape(1);
-
-      auto normVt = fs.createField<double>(
-        atlas::option::levels(levels) |
-        atlas::option::name("vtNorm"));
-      group.normalization.add(normVt);
-      auto v_normVt = atlas::array::make_view<double, 2>(normVt);
-      v_normVt.assign(1.0);
-
-      atlas::FieldSet normLvl = util::createFieldSet(fs,
-        std::vector<size_t>{levels}, std::vector<std::string>{"norm"});
-      auto v_normLvl = atlas::array::make_view<double, 2>(normLvl["norm"]);
-
-      // for each level
-      for (size_t lvl = 0; lvl < levels; lvl++) {
-        // assign 0 everywhere except 1.0 for the current level
-        v_normLvl.assign(0.0);
-        for (atlas::idx_t i = 0; i < fs.size(); i++) {
-          v_normLvl(i, lvl) = 1.0;
-        }
-
-        // apply vertical diffusion
-        group.diffusion->multiplySqrtAD(normLvl, oops::Diffusion::Mode::VerticalOnly);
-        group.diffusion->multiplySqrt(normLvl, oops::Diffusion::Mode::VerticalOnly);
-
-        // save the normalization coefficients for this level
-        for (atlas::idx_t i = 0; i < fs.size(); i++) {
-          if (v_normLvl(i, lvl) > 0.0) {
-            v_normVt(i, lvl) = 1.0 / sqrt(v_normLvl(i, lvl));
-          }
-        }
-      }
-    }
+    group.diffusion->calibrate(calibrationParams.normalization.value());
 
     // ------------------------------------------------------------------------------------
     // write out calibration parameters (scales and normalization)
@@ -708,9 +525,7 @@ void directCalibration(const oops::GeometryData & geom,
     // directly saved, instead of re-calculated every time from the given scales
     // ------------------------------------------------------------------------------------
     if (groupConf.write.value() != boost::none) {
-      atlas::FieldSet writeFields = util::shareFields(scales);
-      util::shareFields(group.normalization, writeFields);
-      util::writeFieldSet(geom.comm(), *groupConf.write.value(), writeFields);
+      group.diffusion->write(*groupConf.write.value());
     }
   }
   oops::Log::info()

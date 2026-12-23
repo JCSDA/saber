@@ -18,7 +18,7 @@
 #include "oops/base/FieldSet3D.h"
 #include "oops/base/GeometryData.h"
 #include "oops/base/Variables.h"
-#include "oops/generic/Diffusion.h"
+#include "oops/generic/NormalizedDiffusion.h"
 
 #include "saber/diffusion/DiffusionParameters.h"
 
@@ -29,8 +29,7 @@ namespace diffusion {
 
 struct Group {
   oops::Variables vars;
-  atlas::FieldSet normalization;
-  std::unique_ptr<oops::Diffusion> diffusion;
+  std::unique_ptr<oops::NormalizedDiffusion> diffusion;
   bool vtDuplicated = false;
   bool varDuplicated = false;
 };
@@ -42,12 +41,6 @@ void createScales(const oops::GeometryData &,
                   const std::string &,
                   const eckit::LocalConfiguration &,
                   atlas::FieldSet &);
-
-// ----------------------------------------------------------------------------------
-
-void applyNormSqrt(const atlas::FunctionSpace &,
-                   const Group &,
-                   atlas::Field &);
 
 // ----------------------------------------------------------------------------------
 
